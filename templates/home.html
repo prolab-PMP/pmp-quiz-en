@@ -146,6 +146,21 @@
 .wx-pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 28px;padding:14px 20px;border-radius:14px;
   background:var(--surface,#fff);border:1px dashed var(--border-strong,#D0D5DD);color:var(--text-muted,#475467);font-size:.93rem}
 .wx-pdf a{font-weight:700;color:var(--primary,#2563EB);text-decoration:none}
+/* hero badges: one line + signup promo + premium pill */
+.hero .hb-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1}
+.hero .hb-wrap em{font-style:normal}.hero .hb-wrap .hb-m{display:none}
+.hero .badges.hb{flex-wrap:nowrap;gap:6px;margin-top:0}
+.hero .badges.hb>span,.hero .badges.hb>a{white-space:nowrap;flex-shrink:1;min-width:0}.hero .badges.hb>span{display:inline-block;text-align:center}
+.hero .badges.hb a.hb-promo{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#1f2937;text-decoration:none;background:linear-gradient(135deg,#fde047,#f59e0b);animation:hbPulse 2s infinite}
+.hero .badges.hb a.hb-promo span.t{background:none;padding:0;backdrop-filter:none;color:inherit;font-weight:inherit;display:inline}
+@keyframes hbPulse{0%{box-shadow:0 0 0 0 rgba(250,204,21,.65)}70%{box-shadow:0 0 0 10px rgba(250,204,21,0)}100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}}
+.hero a.hb-store{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#2563eb;color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.hero a.hb-store i{color:#fde047}
+.hero a.hb-store b{font-weight:800}
+@media (max-width:560px){.hero .badges.hb>span,.hero .badges.hb>a.hb-promo{font-size:12px;padding:6px 9px}.hero .hb-wrap .hb-d{display:none}.hero .hb-wrap .hb-m{display:inline}.hero a.hb-store{font-size:12px;padding:6px 10px;gap:4px}
+  .hero .hb-wrap{flex-direction:column;align-items:stretch}.hero .hb-wrap .badges.hb{width:100%}.hero .hb-wrap .badges.hb>span,.hero .hb-wrap .badges.hb>a{flex:1 1 auto;justify-content:center;text-align:center}.hero .hb-wrap a.hb-store{justify-content:center;width:100%;box-sizing:border-box}}
+@media (max-width:360px){.hero .badges.hb>span,.hero .badges.hb>a.hb-promo,.hero a.hb-store{font-size:11px;padding:5px 7px}.hero .badges.hb{gap:4px}}
+@media (prefers-reduced-motion:reduce){.hero .badges.hb a.hb-promo{animation:none}}
 </style>
 {% endblock %}
 
@@ -161,25 +176,34 @@
     </div>
     <h1>PMP Exam Practice</h1>
     <p>Rebuilt for PMBOK 8 and the 2026 exam content outline, including Agile and Hybrid. Practise {{ "{:,}".format(total_questions) }} scenario-based questions by domain, difficulty, and mode - every one with a full written explanation.</p>
-    <div class="badges">
-        <span>Total {{ "{:,}".format(total_questions) }} questions</span>
-        <span>Updated for the 2026 exam</span>
-        {% if current_user.is_authenticated %}
-        <span>{{ current_user.email }}</span>
-        {% else %}
-        <span>Free 30-question trial</span>
+    {% set _show_store = not (current_user.is_authenticated and current_user.is_paid_premium()) %}
+    <div class="hb-wrap">
+        <div class="badges hb">
+            <span><em class="hb-d">Total </em>{{ "{:,}".format(total_questions) }}<em class="hb-d"> questions</em><em class="hb-m"> Qs</em></span>
+            <span><em class="hb-d">Updated for the </em>2026 exam</span>
+            {% if current_user.is_authenticated %}
+            <span>{{ current_user.email.split('@')[0] }}</span>
+            {% else %}
+            <a class="hb-promo" href="{{ url_for('signup') }}"><i class="fas fa-bolt"></i> <span class="t"><em class="hb-d">Sign up in 3 sec</em><em class="hb-m">3-sec sign-up</em> · Free PDF<em class="hb-d"> download</em></span></a>
+            {% endif %}
+        </div>
+        {% if _show_store %}
+        <a class="hb-store" href="{{ url_for('pricing') }}">
+            <i class="fas fa-star"></i>
+            <span class="t"><b>Premium</b><em class="hb-d"> · progress tracking &amp; mock exams</em> · 3 months $19</span>
+        </a>
         {% endif %}
     </div>
 </section>
 
 <!-- Cover visual -->
-<section class="wx-cover" aria-label="WayExam practice question bank">
+<section class="wx-cover" aria-label="WayExam PMP practice questions">
   <div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
   <div class="inner">
     <div class="left">
       <div class="wx-pill"><i></i>2026 EDITION &middot; REBUILT FOR PMBOK 8</div>
       <h2>PROJECT MANAGEMENT<span class="b">PROFESSIONAL</span></h2>
-      <div class="sub">Certification Exam &middot; Practice Question Bank</div>
+      <div class="sub">Certification Exam &middot; Practice Questions</div>
       <div class="wx-stats">
         <div class="wx-stat hl"><b>{{ "{:,}".format(total_questions) }}</b><span>Questions</span></div>
         <div class="wx-stat"><b>100%</b><span>Explained</span></div>
@@ -327,14 +351,6 @@
         <button type="submit"><i class="fas fa-arrow-right"></i> Open</button>
       </form>
     </div>
-    {% else %}
-    <div class="wx-grp">
-      <a class="wx-cta" href="{{ url_for('signup') }}">
-        <i class="fas fa-gift"></i>
-        <span><b>Sign up free - 7-day Premium trial</b><small>Unlock every mode above + get the 150-question PDF instantly</small></span>
-        <i class="fas fa-arrow-right"></i>
-      </a>
-    </div>
     {% endif %}
     </div>
 
@@ -398,7 +414,7 @@
 </section>
 
 <div class="wx-pdf">
-  <span><i class="fas fa-file-pdf" style="color:#dc2626;"></i>&nbsp; Prefer studying offline? The full question bank is also available as a PDF edition.</span>
+  <span><i class="fas fa-file-pdf" style="color:#dc2626;"></i>&nbsp; Prefer studying offline? All practice questions are also available as a PDF edition.</span>
   <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Get the PDF edition <i class="fas fa-arrow-up-right-from-square"></i></a>
 </div>
 
