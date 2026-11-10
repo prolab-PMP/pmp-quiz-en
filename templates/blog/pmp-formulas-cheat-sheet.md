@@ -1,9 +1,9 @@
 ---
-title: "PMP Formulas Cheat Sheet: Earned Value, Communication Channels, and Estimation"
-summary: "The handful of PMP formulas worth memorizing, what each one means, and how they appear in scenario questions."
+title: "PMP Formulas Cheat Sheet: EAC, ETC, VAC, CPI/SPI, PERT and Communication Channels"
+summary: "The PMP formulas worth memorizing for the 2026 exam - EAC, ETC, VAC, CV/SV, CPI/SPI, PERT three-point estimates and communication channels - and when to use each."
 date: "2026-06-12"
 read_time: "7 min read"
-keywords: "PMP formulas, earned value, EVM, communication channels, three point estimate, PMP math"
+keywords: "PMP formulas, EAC formula PMP, PMP EAC formula, ETC VAC, earned value, CPI SPI, PERT, three point estimate, communication channels, PMP calculation"
 ---
 
 You do not need to be a mathematician to pass the PMP exam, but a small set of formulas shows up often enough that memorizing them is worth the effort. More importantly, the exam usually tests whether you understand what a number *means*, not just whether you can plug values into a formula. This guide covers the formulas that earn the most points and how to read them.
