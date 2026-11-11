@@ -3272,10 +3272,25 @@ SUPPORTED_LANGS = ('en', 'ko', 'zh', 'es', 'ja')
 @app.before_request
 def _resolve_lang():
     from flask import g, request
+    # ?lang=ja on any URL (used by localized ad landing links) wins over the
+    # cookie and is remembered by _persist_lang_param below.
+    q = (request.args.get('lang') or '').lower()
+    if q in SUPPORTED_LANGS:
+        g.lang = q
+        g._lang_from_query = True
+        return
     lang = request.cookies.get('lang', 'en')
     if lang not in SUPPORTED_LANGS:
         lang = 'en'
     g.lang = lang
+
+
+@app.after_request
+def _persist_lang_param(resp):
+    from flask import g
+    if getattr(g, '_lang_from_query', False):
+        resp.set_cookie('lang', g.lang, max_age=60*60*24*365, samesite='Lax')
+    return resp
 
 @app.context_processor
 def _inject_lang():
@@ -3288,7 +3303,12 @@ def set_lang(lang):
     from flask import redirect, request, make_response
     if lang not in SUPPORTED_LANGS:
         lang = 'en'
-    resp = make_response(redirect(request.referrer or '/'))
+    # Only bounce back to a page on this site; an external referrer (e.g. a
+    # search result) would send the visitor away again.
+    from urllib.parse import urlparse
+    ref = request.referrer or ''
+    target = ref if ref and urlparse(ref).netloc == request.host else '/'
+    resp = make_response(redirect(target))
     resp.set_cookie('lang', lang, max_age=60*60*24*365, samesite='Lax')
     return resp
 
