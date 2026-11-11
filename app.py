@@ -2763,7 +2763,10 @@ def server_error(e):
 # ══════════════════════════════════════════════════════
 # BLOG (PMP study guides — public content for AdSense)
 # ══════════════════════════════════════════════════════
-PUBLIC_SAMPLE_SIZE = 180
+PUBLIC_SAMPLE_SIZE = 400
+# The first 180 public questions are already indexed by Google; keep exactly
+# that set and add the rest on top so no indexed /learn/<no> URL starts 404ing.
+_PUBLIC_SAMPLE_BASE = 180
 _PUBLIC_SAMPLE_CACHE = None
 
 # Domain grouping order used on the public learning hub.
@@ -2790,11 +2793,19 @@ def get_public_sample_nos():
         nos = [r[0] for r in rows]
     except Exception:
         nos = []
+    def _spread(pool, n):
+        if len(pool) <= n:
+            return list(pool)
+        step = len(pool) / float(n)
+        return [pool[int(i * step)] for i in range(n)]
     if len(nos) <= PUBLIC_SAMPLE_SIZE:
         sample = nos
     else:
-        step = len(nos) / float(PUBLIC_SAMPLE_SIZE)
-        sample = [nos[int(i * step)] for i in range(PUBLIC_SAMPLE_SIZE)]
+        base = _spread(nos, _PUBLIC_SAMPLE_BASE)          # original 180 (unchanged)
+        base_set = set(base)
+        rest = [n for n in nos if n not in base_set]
+        extra = _spread(rest, PUBLIC_SAMPLE_SIZE - len(base))
+        sample = sorted(base + extra)
     _PUBLIC_SAMPLE_CACHE = sample
     return sample
 
@@ -2890,7 +2901,7 @@ def learn_question(no):
     stem = re.sub(r'\s+', ' ', (q.question or '').strip())
     # SEO title. Every public /learn page used to be titled
     # "PMP Practice Question <no> - <2026 ECO domain>". That domain has only
-    # three values (People / Process / Business Environment), so all 180
+    # three values (People / Process / Business Environment), so all the
     # indexed pages shared four title patterns differing by a number and
     # nothing else: no text anyone searches for, and near-duplicate to a
     # crawler. GSC showed the result - 203 pages indexed, average position
