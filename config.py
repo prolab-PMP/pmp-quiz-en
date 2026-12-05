@@ -23,6 +23,7 @@ class Config:
     ADMIN_EMAILS = [e.strip() for e in os.environ.get('ADMIN_EMAILS', 'songdoinfo@naver.com').split(',')]
     # Legacy password login path — disabled when env var unset (None)
     ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD') or None
+    FREE_QUICK_COUNT = 30
     FREE_QUESTION_LIMIT = 50
     PAYMENT_ENABLED = False  # Payment 비활성화 (Admin가 나중에 활성화)
     DEFAULT_VALIDITY_MONTHS = 3

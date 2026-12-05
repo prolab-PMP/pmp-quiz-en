@@ -8,7 +8,7 @@ import bcrypt
 from datetime import datetime, timedelta
 from functools import wraps
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, abort
+from flask import Flask, g, render_template, request, redirect, url_for, flash, session, jsonify, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from markupsafe import Markup, escape
 from sqlalchemy import func, desc, and_, text
@@ -22,6 +22,14 @@ from migrate import auto_migrate  # DB schema auto-sync (additive)
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+
+@app.template_global()
+def public_bank_size():
+    if 'public_bank_size' not in g:
+        g.public_bank_size = format(Question.query.count(), ',')
+    return g.public_bank_size
+
 
 # ══════════════════════════════════════════════════════
 # 커스텀 도메인 redirect: *.up.railway.app → PRIMARY_HOST (301)
@@ -1186,8 +1194,8 @@ def free_start():
     if session.get('free_used', False):
         return redirect(url_for('free_upgrade'))
 
-    count = int(request.form.get('count', 10))
-    count = min(count, Config.FREE_QUESTION_LIMIT)
+    count = request.form.get('count', default=Config.FREE_QUICK_COUNT, type=int)
+    count = max(1, min(count, Config.FREE_QUESTION_LIMIT))
 
     # 처음 N items 고정 Question (Random 아님, Question번호 순서대로)
     free_pool = Question.query.order_by(Question.no).limit(Config.FREE_QUESTION_LIMIT).all()
@@ -2857,11 +2865,15 @@ def learn_index():
             key = _q_primary_tag(q) or 'Other topics'
             groups_map.setdefault(key, []).append(
                 {'no': q.no, 'title': _q_short_title(q)})
-        groups = [{'title': f'{k} ({len(v)} questions)', 'rows': v}
+        groups = [{'domain': k, 'title': f'{k} ({len(v)} questions)', 'rows': v}
                   for k, v in sorted(groups_map.items(),
                                      key=lambda kv: (-len(kv[1]), kv[0]))]
-    return render_template('learn.html', posts=_BLOG_INDEX_CACHE[:8],
-                           groups=groups, total=total)
+    view = 'samples' if request.args.get('view') == 'samples' and groups else 'guides'
+    domain = request.args.get('domain')
+    active_group = next((group for group in groups if group['domain'] == domain),
+                        groups[0] if groups else None)
+    return render_template('learn.html', posts=_BLOG_INDEX_CACHE[:8], groups=groups,
+                           total=total, view=view, active_group=active_group)
 
 
 @app.route('/learn/<int:no>')
