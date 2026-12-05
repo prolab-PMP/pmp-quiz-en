@@ -47,7 +47,7 @@
 <article class="lq-wrap">
   <nav class="lq-crumb">
     <a href="{{ url_for('dashboard') }}">Home</a> &rsaquo;
-    <a href="{{ url_for('learn_index') }}">Practice questions</a> &rsaquo;
+    <a href="{{ url_for('learn_index', view='samples', _anchor='samples') }}">Practice questions</a> &rsaquo;
     <span>Q{{ question.no }}</span>
   </nav>
 
@@ -87,14 +87,14 @@
   {% endwith %}
 
   <div class="lq-cta">
-    <h2>Practice the full 2,250-question bank</h2>
+    <h2>Practice the full {{ public_bank_size() }}-question bank</h2>
     <p>This page is a free public sample. Sign up to save your progress, build a wrong-answer notebook, and track accuracy by domain - free for 7 days.</p>
     <a class="btn" href="{{ url_for('signup') if not current_user.is_authenticated else url_for('dashboard') }}">{{ 'Start free' if not current_user.is_authenticated else 'Open dashboard' }}</a>
   </div>
 
   <nav class="lq-nav">
     <a href="{{ url_for('learn_question', no=prev_no) if prev_no else '#' }}" class="{% if not prev_no %}disabled{% endif %}">&larr; Previous question</a>
-    <a href="{{ url_for('learn_index') }}">All questions</a>
+    <a href="{{ url_for('learn_index', view='samples', _anchor='samples') }}">All questions</a>
     <a href="{{ url_for('learn_question', no=next_no) if next_no else '#' }}" class="{% if not next_no %}disabled{% endif %}">Next question &rarr;</a>
   </nav>
 

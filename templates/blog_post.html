@@ -50,11 +50,11 @@
   <div class="post-body">{{ body_html|safe }}</div>
   <div class="post-cta">
     <h3>Practice PMP questions now</h3>
-    <p>wayexam.com offers 2,250+ PMP questions aligned to PMBOK 7 and 8, in EN / KO / ZH / ES / JA.</p>
+    <p>wayexam.com offers {{ public_bank_size() }} PMP questions aligned to PMBOK 7 and 8, in EN / KO / ZH / ES / JA.</p>
     {%- if current_user.is_authenticated %}
     <a href="{{ url_for('dashboard') }}">Open dashboard</a>
     {%- else %}
-    <a href="{{ url_for('free_mode') }}">Try 50 questions free →</a>
+    <a href="{{ url_for('free_mode') }}">Try up to {{ config.FREE_QUESTION_LIMIT }} questions free →</a>
     <p class="post-cta-alt">No account needed. You can also <a href="{{ url_for('signup') }}">start a 7-day trial</a> of the full bank, browse <a href="{{ url_for('learn_index') }}">free sample questions with explanations</a>, or check <a href="{{ url_for('pricing') }}">pricing</a>.</p>
     {%- endif %}
   </div>

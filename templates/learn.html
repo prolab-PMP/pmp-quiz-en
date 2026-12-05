@@ -32,6 +32,11 @@
 .lq-list a{color:var(--primary,#4f46e5);text-decoration:none;font-size:.93rem;line-height:1.55}
 .lq-list a:hover{text-decoration:underline}
 @media(max-width:640px){.learn-wrap{padding:18px 14px 48px}.learn-hero{padding:24px 18px}.learn-hero h1{font-size:1.55rem}.learn-section{padding:18px}}
+.learn-jump,.lq-domains{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.learn-jump a,.lq-domains a,.lq-group summary{display:inline-block;padding:9px 13px;border:1px solid var(--border,#ccc);border-radius:8px;background:var(--surface,#fff);color:var(--primary,#4f46e5);font-weight:600;text-decoration:none;cursor:pointer}
+.learn-jump [aria-current],.lq-domains [aria-current]{color:#fff;background:var(--primary,#4f46e5)}
+.lq-group summary{margin:8px 0}.lq-group:target h3{color:var(--primary)}
+#samples,#guides,.lq-group{scroll-margin-top:80px}
 </style>
 {% endblock %}
 {% block content %}
@@ -43,9 +48,14 @@
       The exam rewards judgment: reading the scenario, identifying the delivery approach, and
       choosing the action a project manager should take next.
     </p>
+    <nav class="learn-jump" aria-label="Learning hub">
+      <a href="{{ url_for('learn_index') }}" {% if view == 'guides' %}aria-current="page"{% endif %}>Study Guides</a>
+      {% if groups %}<a href="{{ url_for('learn_index', view='samples') }}" {% if view == 'samples' %}aria-current="page"{% endif %}>Sample Questions ({{ total }})</a>{% endif %}
+    </nav>
   </section>
 
-  <div class="learn-grid">
+  {% if view == 'guides' %}
+  <div class="learn-grid" id="guides">
     <a class="learn-card" href="{{ url_for('blog_post', slug='pmp-exam-overview-2026') }}">
       <strong>Exam Format and Domains</strong>
       <span>Review the PMP structure, domain weighting, question styles, and current study priorities.</span>
@@ -103,31 +113,39 @@
     </div>
   </section>
 
-  {% if groups %}
-  <section class="learn-section">
+  {% else %}
+  <section class="learn-section" id="samples">
     <h2>Free PMP Practice Questions with Explanations{% if total %} ({{ total }}){% endif %}</h2>
     <p>
       Every question below is free to read with no account required. Each page shows the full
       scenario, the answer options, the correct answer, and an explanation of why it is the best
       choice. Questions are grouped by domain so you can work through your weakest area first.
     </p>
-    {% for g in groups %}
+    <nav class="lq-domains" aria-label="Question domains">
+      {% for g in groups %}
+      <a href="{{ url_for('learn_index', view='samples', domain=g.domain, _anchor='samples') }}" {% if g.domain == active_group.domain %}aria-current="page"{% endif %}>{{ g.domain }}</a>
+      {% endfor %}
+    </nav>
+    {% set g = active_group %}
     <div class="lq-group">
       <h3>{{ g.title }}</h3>
+      {% for batch in g.rows|batch(20) %}
+      {% if not loop.first %}<details><summary>Questions {{ loop.index0 * 20 + 1 }}–{{ loop.index0 * 20 + batch|length }}</summary>{% endif %}
       <ul class="lq-list">
-        {% for r in g.rows %}
+        {% for r in batch %}
         <li><a href="{{ url_for('learn_question', no=r.no) }}">Q{{ r.no }}. {{ r.title }}</a></li>
         {% endfor %}
       </ul>
+      {% if not loop.first %}</details>{% endif %}
+      {% endfor %}
     </div>
-    {% endfor %}
   </section>
   {% endif %}
 
   <section class="learn-cta">
-    <p><strong>Ready to practice?</strong><br>Try a free 30-question PMP set, then review your weak areas with the guides above.</p>
+    <p><strong>Ready to practice?</strong><br>Try a free {{ config.FREE_QUICK_COUNT }}-question PMP set, then review your weak areas with the guides above.</p>
     <form method="POST" action="{{ url_for('free_start') }}" style="margin:0;">
-      <input type="hidden" name="count" value="30">
+      <input type="hidden" name="count" value="{{ config.FREE_QUICK_COUNT }}">
       <button type="submit" class="btn btn-primary">Start Free Practice</button>
     </form>
   </section>

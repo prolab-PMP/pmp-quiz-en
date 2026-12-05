@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Free PMP Practice Test - 50 Questions, No Signup | WayExam{% endblock %}
+{% block title %}Free PMP Practice Test - Up to {{ config.FREE_QUESTION_LIMIT }} Questions, No Signup | WayExam{% endblock %}
 {% block head %}
-<meta name="description" content="Take a free PMP practice test right now: 50 scenario-based questions with explanations, no account needed. Updated for the 2026 PMP exam and PMBOK 8.">
+<meta name="description" content="Take a free PMP practice test right now: up to {{ config.FREE_QUESTION_LIMIT }} scenario-based questions with explanations, no account needed. Updated for the 2026 PMP exam and PMBOK 8.">
 <meta name="robots" content="index, follow">
 {% endblock %}
 
@@ -15,7 +15,7 @@
         <h2 style="margin-bottom:12px;">Your free trial has ended</h2>
         <p style="color:var(--text-muted);margin-bottom:28px;line-height:1.7;">
             Free trial is offered once only.<br>
-            Your 7-day Premium trial is still available &mdash; sign up free to unlock all 2,250+ questions.
+            Your 7-day Premium trial is still available &mdash; sign up free to unlock all {{ public_bank_size() }} questions.
         </p>
         <div style="display:flex;flex-direction:column;gap:12px;">
             <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg" style="font-size:1.05rem;font-weight:700;">
@@ -39,7 +39,7 @@
         <i class="fas fa-gift" style="font-size:3rem;color:var(--warning);margin-bottom:16px;"></i>
         <h2>Free trial</h2>
         <p style="color:var(--text-muted);margin-bottom:8px;">
-            You can try up to <strong>50 questions</strong> for free without logging in.
+            You can try up to <strong>{{ config.FREE_QUESTION_LIMIT }} questions</strong> for free without logging in.
         </p>
         <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:24px;">
             <i class="fas fa-info-circle"></i> Free trial is offered <strong>once only</strong>.
@@ -47,12 +47,11 @@
 
         <form method="POST" action="{{ url_for('free_start') }}">
             <div class="form-group">
-                <label class="form-label">Question count Select</label>
+                <label class="form-label">Number of questions</label>
                 <select name="count" class="form-control" style="text-align:center;">
-                    <option value="20">20Question</option>
-                    <option value="20">20Question</option>
-                    <option value="30" selected>30Question</option>
-                    <option value="50">50 questions (max)</option>
+                    {% for n in [20, config.FREE_QUICK_COUNT, config.FREE_QUESTION_LIMIT] | unique %}
+                    <option value="{{ n }}"{% if n == config.FREE_QUICK_COUNT %} selected{% endif %}>{{ n }} questions{% if n == config.FREE_QUESTION_LIMIT %} (max){% endif %}</option>
+                    {% endfor %}
                 </select>
             </div>
 
@@ -63,7 +62,7 @@
 
         <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);">
             <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
-                Sign up free to unlock all 2,250+ questions, wrong-answer tracking and detailed analytics &mdash; your 7-day Premium trial starts instantly.
+                Sign up free to unlock all {{ public_bank_size() }} questions, wrong-answer tracking and detailed analytics &mdash; your 7-day Premium trial starts instantly.
             </p>
             <a href="{{ url_for('signup') }}" class="btn btn-primary" style="font-weight:700;">
                 <i class="fas fa-rocket"></i> Sign up free &mdash; 7-day trial

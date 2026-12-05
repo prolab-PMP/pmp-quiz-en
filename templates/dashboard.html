@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}PMP Practice Test Modes - Random, Mock Exam and Domain Drills | WayExam{% endblock %}
 {% block head %}
-<meta name="description" content="Practice PMP exam questions for free. Study PMBOK 8, PMBOK 7, Agile, Hybrid, and ECO topics with 2,250 PMP practice questions.">
+<meta name="description" content="Practice PMP exam questions for free. Study PMBOK 8, PMBOK 7, Agile, Hybrid, and ECO topics with {{ "{:,}".format(total_questions) }} PMP practice questions.">
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="PMP Exam Practice Questions">
-<meta property="og:description" content="Try free PMP practice questions and upgrade for the full 2,250-question PMP quiz bank, analytics, and mock exams.">
+<meta property="og:description" content="Try free PMP practice questions and upgrade for the full {{ "{:,}".format(total_questions) }}-question PMP quiz bank, analytics, and mock exams.">
+<style>
+.quick-practice { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin-top:16px; }
+.quick-practice a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -19,9 +23,9 @@
         </a>
     </div>
     <h1>PMP Exam Practice</h1>
-    <p>Full coverage of PMBOK 8 &amp; 7 + Agile/Hybrid 25%+. Study 2,250 questions by category, difficulty, and mode. Your progress auto-saves, and you can review wrong-answer notes and performance analytics anytime.</p>
+    <p>Full coverage of PMBOK 8 &amp; 7 + Agile/Hybrid 25%+. Study {{ "{:,}".format(total_questions) }} questions by category, difficulty, and mode. Your progress auto-saves, and you can review wrong-answer notes and performance analytics anytime.</p>
     <div class="badges">
-        <span>Total {{ total_questions }} questions</span>
+        <span>Total {{ "{:,}".format(total_questions) }} questions</span>
         {% if current_user.is_authenticated %}
         <span>{{ total_sessions }} attempts</span>
         <span>Avg {{ "%.1f"|format(avg_accuracy) }}%</span>
@@ -31,17 +35,16 @@
             <i class="fas fa-file-pdf"></i> Get free 150-question PDF
         </a>
         {% else %}
-        <span>Free 30-question trial</span>
+        <span>Quick start: {{ config.FREE_QUICK_COUNT }} questions</span>
         <span>No account required to start</span>
         {% endif %}
     </div>
     {% if not current_user.is_authenticated %}
-    <div style="margin-top:12px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;
-                background:rgba(247,147,25,0.16);border:1px solid rgba(247,147,25,0.45);
-                border-radius:999px;font-size:0.8rem;color:#fff;">
-      <span style="font-weight:700;color:#FDBA74;">FREE</span>
-      <span>Sign up and download the 150-question PMP practice pack (PDF) instantly</span>
-    </div>
+    <form method="post" action="{{ url_for('free_start') }}" class="quick-practice">
+      <input type="hidden" name="count" value="{{ config.FREE_QUICK_COUNT }}">
+      <button class="btn btn-primary" type="submit">Start {{ config.FREE_QUICK_COUNT }} free questions</button>
+      <a href="{{ url_for('free_mode') }}">Choose a set of up to {{ config.FREE_QUESTION_LIMIT }}</a>
+    </form>
     {% endif %}
 </section>
 
@@ -55,14 +58,10 @@
     </a>
     <div style="flex:1;min-width:240px;">
       <div style="font-size:0.85rem;color:#5b21b6;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px;">Free pack on signup</div>
-      <h2 style="margin:0 0 6px;font-size:1.35rem;letter-spacing:-0.02em;color:#1e293b;">150-question PMP practice pack (PDF) + 30 questions now</h2>
-      <p style="margin:0;color:#475569;font-size:0.95rem;line-height:1.6;">Sign up and download <strong>150 real-style PMP questions with full English explanations</strong> instantly.<br>You can also try 30 questions right now without an account. All 2,250 questions, wrong-answer notes, and analytics unlock after signup.</p>
+      <h2 style="margin:0 0 6px;font-size:1.35rem;letter-spacing:-0.02em;color:#1e293b;">150-question PMP practice pack (PDF)</h2>
+      <p style="margin:0;color:#475569;font-size:0.95rem;line-height:1.6;">Sign up and download <strong>150 real-style PMP questions with full English explanations</strong> instantly.<br>All {{ "{:,}".format(total_questions) }} questions, wrong-answer notes, and analytics unlock after signup.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;min-width:190px;">
-      <form method="POST" action="{{ url_for('free_start') }}" style="margin:0;">
-        <input type="hidden" name="count" value="30">
-        <button type="submit" style="width:100%;padding:13px 22px;background:#4f46e5;color:#fff;border:0;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 2px 6px rgba(79,70,229,0.30);">Start free 30 questions</button>
-      </form>
       <a href="{{ url_for('signup') }}" style="display:block;text-align:center;padding:10px 22px;background:#fff;color:#4f46e5;border:1.5px solid #c7d2fe;border-radius:10px;font-weight:600;font-size:0.95rem;text-decoration:none;">Sign up - 7-day Premium trial</a>
       <a href="{{ url_for('login') }}" style="display:block;text-align:center;font-size:0.85rem;color:#64748b;text-decoration:none;">Already a member? Log in</a>
     </div>
@@ -149,7 +148,7 @@
                 {% endif %}
             </div>
             <div style="color:var(--text-muted);font-size:0.82rem;margin-top:3px;">
-                Upgrade to unlock all 2,250 questions, real-time analytics &amp; mock exams.
+                Upgrade to unlock all {{ "{:,}".format(total_questions) }} questions, real-time analytics &amp; mock exams.
             </div>
         </div>
         <a href="{{ url_for('upgrade') }}" class="btn btn-success" style="white-space:nowrap;">

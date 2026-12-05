@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}PMP Practice Exam Pricing - 2,250+ Questions from $4/month | WayExam{% endblock %}
+{% block title %}PMP Practice Exam Pricing - {{ public_bank_size() }} Questions from $4/month | WayExam{% endblock %}
 {% block head %}
-<meta name="description" content="PMP practice exam plans from $19: full access to 2,250+ PMBOK 8 and 7 questions, 180/185-question mock exams and analytics. 7-day free trial, no auto-renewal.">
+<meta name="description" content="PMP practice exam plans from $19: full access to {{ public_bank_size() }} PMBOK 8 and 7 questions, 180/185-question mock exams and analytics. 7-day free trial, no auto-renewal.">
 <meta name="robots" content="index, follow">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I try before I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Signing up gives you a 7-day Premium trial with full access to all questions, with no payment information required. You can also try 50 questions right now without an account."}}, {"@type": "Question", "name": "Are the questions up to date?", "acceptedAnswer": {"@type": "Answer", "text": "The question set covers PMBOK 8 and 7, agile and hybrid scenarios, and the current PMI Exam Content Outline. Questions are reviewed and updated continuously."}}, {"@type": "Question", "name": "Does my plan auto-renew?", "acceptedAnswer": {"@type": "Answer", "text": "No. You pay once for 3, 6, or 12 months of access. When it expires, nothing is charged unless you choose to renew."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Checkout is handled securely by PayPal."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I try before I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Signing up gives you a 7-day Premium trial with full access to all questions, with no payment information required. Without an account, start with {{ config.FREE_QUICK_COUNT }} questions or choose up to {{ config.FREE_QUESTION_LIMIT }}."}}, {"@type": "Question", "name": "Are the questions up to date?", "acceptedAnswer": {"@type": "Answer", "text": "The question set covers PMBOK 8 and 7, agile and hybrid scenarios, and the current PMI Exam Content Outline. Questions are reviewed and updated continuously."}}, {"@type": "Question", "name": "Does my plan auto-renew?", "acceptedAnswer": {"@type": "Answer", "text": "No. You pay once for 3, 6, or 12 months of access. When it expires, nothing is charged unless you choose to renew."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Checkout is handled securely by PayPal."}}]}</script>
 {% endblock %}
 
 {% block content %}
 <section class="hero" style="text-align:center;">
     <h1>Simple, honest pricing</h1>
-    <p>All 2,250 PMBOK 8 &amp; 7 questions, analytics, and mock exams.<br>
+    <p>All {{ public_bank_size() }} PMBOK 8 &amp; 7 questions, analytics, and mock exams.<br>
     Start with a <strong>7-day free Premium trial</strong> — no payment info required.</p>
 </section>
 
@@ -40,7 +40,7 @@
         <i class="fas fa-star" style="color:#f59e0b;"></i> Every plan includes
     </div>
     <ul style="list-style:none; padding:0; line-height:2; font-size:0.95rem;">
-        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Unlimited access to all <strong>2,250 questions</strong> (PMBOK 8 &amp; 7, Agile/Hybrid, current ECO)</li>
+        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Unlimited access to all <strong>{{ public_bank_size() }} questions</strong> (PMBOK 8 &amp; 7, Agile/Hybrid, current ECO)</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Full-length PMP-style mock exams (180 / 185 questions)</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Automated wrong-answer notes and daily accuracy analytics</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Per-domain and per-difficulty practice modes</li>
@@ -62,7 +62,7 @@
             </tr>
             <tr style="border-bottom:1px solid var(--border); background:#f0fdf4;">
                 <td style="padding:10px 8px; font-weight:700;">WayExam</td>
-                <td style="padding:10px 8px; font-weight:700;">2,250</td>
+                <td style="padding:10px 8px; font-weight:700;">{{ public_bank_size() }}</td>
                 <td style="padding:10px 8px; font-weight:700;">$19 / 3 months</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border);">
@@ -93,7 +93,7 @@
     </div>
     <div style="line-height:1.8; font-size:0.95rem;">
         <p style="margin-bottom:14px;"><strong>Can I try before I pay?</strong><br>
-        Yes. Signing up gives you a 7-day Premium trial with full access to all 2,250 questions — no payment information required. You can also try 50 questions right now without an account.</p>
+        Yes. Signing up gives you a 7-day Premium trial with full access to all {{ public_bank_size() }} questions — no payment information required. Without an account, start with {{ config.FREE_QUICK_COUNT }} questions or choose up to {{ config.FREE_QUESTION_LIMIT }}.</p>
         <p style="margin-bottom:14px;"><strong>Are the questions up to date?</strong><br>
         The bank covers PMBOK 8 &amp; 7, agile and hybrid scenarios, and the current PMI Exam Content Outline. Questions are reviewed and updated continuously.</p>
         <p style="margin-bottom:14px;"><strong>Does my plan auto-renew?</strong><br>
@@ -108,7 +108,7 @@
     <a href="{{ url_for('upgrade') }}" class="btn btn-primary btn-lg"><i class="fas fa-star"></i> Upgrade to Premium</a>
     {% else %}
     <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg"><i class="fas fa-rocket"></i> Start your 7-day free trial</a>
-    <p style="margin-top:12px;"><a href="{{ url_for('free_mode') }}" style="color:var(--text-muted);">or try 50 questions free without an account</a></p>
+    <p style="margin-top:12px;"><a href="{{ url_for('free_mode') }}" style="color:var(--text-muted);">Choose a free practice set (up to {{ config.FREE_QUESTION_LIMIT }} questions)</a></p>
     {% endif %}
 </div>
 {% endblock %}

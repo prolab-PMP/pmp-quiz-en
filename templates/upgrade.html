@@ -4,7 +4,7 @@
 {% block content %}
 <section class="hero" style="text-align:center;">
     <h1>Upgrade to Premium</h1>
-    <p>Unlock all 2,250 PMBOK 8 &amp; 7 questions, real-time analytics, wrong-answer notes, and PMP-style mock exams.</p>
+    <p>Unlock all {{ public_bank_size() }} PMBOK 8 &amp; 7 questions, real-time analytics, wrong-answer notes, and PMP-style mock exams.</p>
 </section>
 
 <div class="card" style="padding:18px 22px; margin:0 0 16px; background:#fff7ed; border:1px solid #fed7aa; text-align:center;">
@@ -36,7 +36,7 @@
         <i class="fas fa-star" style="color:#f59e0b;"></i> Premium Benefits
     </div>
     <ul style="list-style:none; padding:0; line-height:2; font-size:0.95rem;">
-        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Unlimited access to all <strong>2,250 questions</strong></li>
+        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Unlimited access to all <strong>{{ public_bank_size() }} questions</strong></li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> PMBOK 8 &amp; 7 per-category practice</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Automated wrong-answer note management</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Daily and per-category accuracy analytics</li>

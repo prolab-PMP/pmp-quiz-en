@@ -3,7 +3,7 @@
 {% block og_title %}PMP Practice Questions 2026 (PMBOK 8) | WayExam{% endblock %}
 {% block og_description %}{{ "{:,}".format(total_questions) }} scenario-based practice questions for the Project Management Professional exam, every one with a full written explanation.{% endblock %}
 {% block head %}
-<meta name="description" content="PMP practice questions for the 2026 exam (PMBOK 8, new ECO). Try 50 free without signup, then {{ '{:,}'.format(total_questions) }} scenario questions with full explanations, mock exams and analytics.">
+<meta name="description" content="PMP practice questions for the 2026 exam (PMBOK 8, new ECO). Try up to {{ config.FREE_QUESTION_LIMIT }} questions free without signup, then {{ '{:,}'.format(total_questions) }} scenario questions with full explanations, mock exams and analytics.">
 <meta name="robots" content="index, follow">
 <style>
 /* ── Home: cover visual ───────────────────────────────────────── */
@@ -251,16 +251,16 @@
     <div class="wx-grp">
       <div class="lb"><i class="fas fa-shuffle" style="color:#7c3aed"></i> Random practice</div>
       <div class="wx-btns c4">
-        {% for n, mins in [(30,15),(50,25),(100,50),(200,100)] %}
+        {% for n, mins in [(config.FREE_QUICK_COUNT,15),(config.FREE_QUESTION_LIMIT,25),(100,50),(200,100)] %}
           {% if current_user.is_authenticated %}
           <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="random"><input type="hidden" name="count" value="{{ n }}">
             <button type="submit" class="wx-b rand"><b>{{ n }}</b><small>~{{ mins }} min</small></button>
           </form>
-          {% elif n == 30 %}
+          {% elif n <= config.FREE_QUESTION_LIMIT %}
           <form method="POST" action="{{ url_for('free_start') }}">
-            <input type="hidden" name="count" value="30">
-            <button type="submit" class="wx-b rand"><b>30</b><small>Free - no account</small></button>
+            <input type="hidden" name="count" value="{{ n }}">
+            <button type="submit" class="wx-b rand"><b>{{ n }}</b><small>Free - no account</small></button>
           </form>
           {% else %}
           <a class="wx-b rand lock" href="{{ url_for('signup') }}"><b>{{ n }}</b><small><i class="fas fa-lock"></i> Sign up</small></a>
