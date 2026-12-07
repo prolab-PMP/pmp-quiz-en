@@ -76,6 +76,20 @@
             <input type="hidden" name="selected" value="{{ letter }}">
             {% endfor %}
         </div>
+
+        {% set review_labels = {
+            'en': ('Show answer and explanation', 'Correct answer'),
+            'ko': ('정답·해설 보기', '정답'),
+            'zh': ('查看答案和解析', '正确答案'),
+            'es': ('Ver respuesta y explicación', 'Respuesta correcta'),
+            'ja': ('正解と解説を見る', '正解')
+        }[current_lang] %}
+        <details class="free-answer-review">
+            <summary style="padding:12px 0;cursor:pointer;font-weight:600;">{{ review_labels[0] }}</summary>
+            <p><strong>{{ review_labels[1] }} · {{ question.get_answer_list() | join(', ') }}</strong></p>
+            {% set explanation = question.explanation_for(current_lang) %}
+            {% if explanation %}<div>{{ explanation | render_md_tables }}</div>{% endif %}
+        </details>
     </div>
 
     {# Ad shown every 10 questions during free trial (anonymous user always sees ads) #}
@@ -90,34 +104,18 @@
             <i class="fas fa-chevron-left"></i> Previous
         </button>
 
-        <button type="button" class="btn btn-success" onclick="document.getElementById('gradeForm').submit();"
-                {% if current < total %}style="display:none;"{% endif %}>
-            <i class="fas fa-check-double"></i> Submit
-        </button>
-
         {% if current < total %}
         <button type="submit" name="action" value="next" class="btn btn-primary">
             Next <i class="fas fa-chevron-right"></i>
+        </button>
+        {% else %}
+        <button type="submit" name="action" value="next" class="btn btn-success">
+            <i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit
         </button>
         {% endif %}
     </div>
 </form>
 
-<!-- Separate grade form -->
-<form method="POST" action="{{ url_for('free_grade') }}" id="gradeForm" style="display:none;">
-    <input type="hidden" name="question_no" value="{{ question.no }}">
-</form>
-
-{% if current >= total %}
-<div style="text-align:center;margin-top:16px;">
-    <form method="POST" action="{{ url_for('free_grade') }}">
-        <input type="hidden" name="question_no" value="{{ question.no }}">
-        <button type="submit" class="btn btn-success btn-lg">
-            <i class="fas fa-flag-checkered"></i> Submit
-        </button>
-    </form>
-</div>
-{% endif %}
 {% endblock %}
 
 {% block scripts %}

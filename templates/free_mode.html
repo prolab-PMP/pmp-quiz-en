@@ -47,16 +47,17 @@
 
         <form method="POST" action="{{ url_for('free_start') }}">
             <div class="form-group">
-                <label class="form-label">Number of questions</label>
-                <select name="count" class="form-control" style="text-align:center;">
+                <label class="form-label" for="practice-count">Number of questions</label>
+                <select id="practice-count" name="count" class="form-control" style="text-align:center;">
                     {% for n in [20, config.FREE_QUICK_COUNT, config.FREE_QUESTION_LIMIT] | unique %}
-                    <option value="{{ n }}"{% if n == config.FREE_QUICK_COUNT %} selected{% endif %}>{{ n }} questions{% if n == config.FREE_QUESTION_LIMIT %} (max){% endif %}</option>
+                    <option value="{{ n }}"{% if n == config.FREE_QUESTION_LIMIT %} selected{% endif %}>{{ n }} questions{% if n == config.FREE_QUESTION_LIMIT %} (max){% endif %}</option>
                     {% endfor %}
                 </select>
             </div>
 
             <button type="submit" class="btn btn-warning btn-lg btn-block">
-                <i class="fas fa-play"></i> Free trial Start
+                <i class="fas fa-play" aria-hidden="true"></i>
+                {{ {'en': 'Start free practice', 'ko': '무료 풀이 시작', 'zh': '开始免费练习', 'es': 'Empezar la práctica gratuita', 'ja': '無料で練習を始める'}[current_lang] }}
             </button>
         </form>
 
