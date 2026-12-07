@@ -181,6 +181,20 @@ body:not(.dark) .navbar .navbar-nav a:is(:hover,.active){background:#e8efea!impo
 body:not(.dark) .navbar :is(.dark-toggle,select){background:#f3f6f2!important;color:#2c4d47!important;border-color:#c7d5ce!important}
 body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 
+.pmp-review{scroll-margin-top:82px;padding-block:8px}
+.pmp-review h4{margin:0 0 10px;color:var(--text);font-size:1rem}
+.pmp-review p{font-size:.92rem;color:var(--text-muted);line-height:1.5}
+.pmp-review .review-login{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pmp-review .review-sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pmp-review .review-set{padding:14px;border-radius:12px;background:var(--surface-alt);min-width:0}
+.pmp-review .review-set strong{display:block;margin-bottom:6px;color:var(--text)}
+.pmp-review .review-set form{display:grid;gap:8px}
+.pmp-review select,.pmp-review button{min-height:44px;width:100%;font-family:inherit;font-size:.9rem;border-radius:8px}
+.pmp-review select{color:var(--text);background:var(--surface);border:1px solid var(--border-strong);padding:0 8px}
+.pmp-review button{cursor:pointer;border:0;color:white;background:#245a58;font-weight:650}
+.pmp-review button:focus-visible,.pmp-review a:focus-visible{outline:3px solid #bd8340;outline-offset:2px}
+.pmp-dock a{min-height:44px}
+@media(max-width:520px){.pmp-dock a{font-size:13px;padding-inline:clamp(7px,2.6vw,13px)}.pmp-review .review-sets{grid-template-columns:1fr}}
 </style>
 {% endblock %}
 
@@ -314,21 +328,38 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     </div>
     {% endif %}
 
-    {% if current_user.is_authenticated %}
-    <div class="wx-grp">
-      <div class="lb"><i class="fas fa-rotate-right" style="color:#dc2626"></i> Review</div>
-      <div class="wx-btns c2">
-        <form method="POST" action="{{ url_for('quiz_begin') }}">
-          <input type="hidden" name="mode" value="wrong_answers"><input type="hidden" name="count" value="20">
-          <button type="submit" class="wx-b rev" {% if not wrong_count %}disabled{% endif %}><b>{{ wrong_count }}</b><small>Wrong answers</small></button>
-        </form>
-        <form method="POST" action="{{ url_for('quiz_begin') }}">
-          <input type="hidden" name="mode" value="bookmark"><input type="hidden" name="count" value="20">
-          <button type="submit" class="wx-b bm" {% if not bookmark_count %}disabled{% endif %}><b>{{ bookmark_count }}</b><small>Bookmarked</small></button>
-        </form>
+    <section class="wx-grp pmp-review" id="review" aria-labelledby="review-heading">
+      <h4 id="review-heading">Mistakes &amp; bookmarks</h4>
+      {% if current_user.is_authenticated %}
+      <div class="review-sets">
+        {% for mode, label, available, empty_message in [
+          ('wrong_answers', 'Missed questions', wrong_count, 'Questions you answer incorrectly will appear here.'),
+          ('bookmark', 'Bookmarks', bookmark_count, 'Bookmark a question during practice to revisit it here.')
+        ] %}
+        <div class="review-set">
+          <strong>{{ label }} ({{ available }})</strong>
+          {% if available %}
+          <form method="POST" action="{{ url_for('quiz_begin') }}">
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <select name="count" aria-label="{{ label }} question count">
+              {% for n in [20, 30, 50] if n < available %}
+              <option value="{{ n }}">{{ n }} questions</option>
+              {% endfor %}
+              <option value="{{ available }}">All ({{ available }})</option>
+            </select>
+            <button type="submit">Practise {{ label|lower }}</button>
+          </form>
+          {% else %}
+          <p>{{ empty_message }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
       </div>
-    </div>
-    {% endif %}
+      {% else %}
+      <p>Log in to practise questions you missed or saved as bookmarks.</p>
+      <a class="review-login" href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </section>
 
     {% if current_user.is_authenticated %}
     <div class="wx-grp">
@@ -405,7 +436,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Get the PDF edition <i class="fas fa-arrow-up-right-from-square"></i></a>
 </div>
 
-<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#progress">Progress</a><a href="#guides">Guides</a></nav>
+<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#review">Mistakes / Bookmarks</a><a href="#progress">Progress</a></nav>
 <script>(function(){
   const dock=document.querySelector('.pmp-dock');
   if(!dock) return;
