@@ -1903,9 +1903,8 @@ def my_status():
     weak_domains = _calc_weak_domains(cat_stats, top_n=3)
     sessions_count = len(sessions)
 
-    # Free user라면 샘플로 치환 (실 데이터가 빈약해도 와우 효과)
-    # Trial users always see sample stats (PMP-KR parity: stats are paid-only).
-    if is_free_preview:
+    # Show example charts until the learner has submitted their first answers.
+    if is_free_preview or total_attempted == 0:
         sample = _sample_my_status_data()
         daily_stats = sample['daily_stats']
         cat_stats = sample['cat_stats']
