@@ -30,6 +30,18 @@
             crossorigin="anonymous"></script>
     {% endif %}
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://wayexam.com/#org", "name": "WayExam", "url": "https://wayexam.com/", "email": "songodinfo1@gmail.com"}, {"@type": "WebSite", "@id": "https://wayexam.com/#website", "name": "WayExam", "alternateName": "WayExam PMP Practice Questions", "url": "https://wayexam.com/", "publisher": {"@id": "https://wayexam.com/#org"}, "inLanguage": "en"}]}</script>
+    <style>
+/* Light WayExam palette shared by practice, reporting and account pages. */
+body:not(.dark) {
+  --bg:#fcfcf9; --surface:#fff; --surface-alt:#f3f6f3; --text:#182d31;
+  --text-muted:#43585b; --text-subtle:#576769; --border:#d8e1dd;
+  --primary:#24565a; --primary-dark:#153f43; --primary-soft:#e2efea; --primary-line:#a6c6bc;
+  --hero-gradient:linear-gradient(112deg,#235359,#2d6763);
+}
+body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--border)}
+body:not(.dark) .navbar-nav a.active {background:#e6efeb;color:#244d4d}
+body:not(.dark) .navbar-nav a[href$="/pricing"],body:not(.dark) .navbar-nav a[href$="/upgrade"]{color:#805421!important}
+</style>
     {% block head %}{% endblock %}
     <!-- Dark mode flash prevention: applied before render -->
     <script>

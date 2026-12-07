@@ -6,68 +6,6 @@
 <meta name="description" content="PMP practice questions for the 2026 exam (PMBOK 8, new ECO). Try up to {{ config.FREE_QUESTION_LIMIT }} questions free without signup, then {{ '{:,}'.format(total_questions) }} scenario questions with full explanations, mock exams and analytics.">
 <meta name="robots" content="index, follow">
 <style>
-/* ── Home: cover visual ───────────────────────────────────────── */
-.wx-cover{position:relative;overflow:hidden;border-radius:20px;margin:0 0 28px;color:#fff;
-  background:radial-gradient(900px 560px at 12% 0%,#22408f 0%,#13235a 48%,#0a1236 100%);
-  box-shadow:0 18px 40px rgba(10,18,54,.28);min-height:420px}
-.wx-cover .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:36px 36px;
-  -webkit-mask-image:radial-gradient(700px 500px at 72% 50%,#000 30%,transparent 80%);mask-image:radial-gradient(700px 500px at 72% 50%,#000 30%,transparent 80%)}
-.wx-cover .orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
-.wx-cover .o1{width:420px;height:420px;background:#14b8a6;right:-80px;top:-140px;opacity:.40}
-.wx-cover .o2{width:380px;height:380px;background:#6366f1;right:180px;bottom:-200px;opacity:.45}
-.wx-cover .o3{width:280px;height:280px;background:#f59e0b;left:-140px;bottom:-150px;opacity:.22}
-.wx-cover .inner{position:relative;display:flex;gap:32px;align-items:center;justify-content:space-between;padding:44px 48px}
-.wx-cover .left{flex:1;min-width:0}
-.wx-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(251,191,36,.14);
-  border:1px solid rgba(251,191,36,.55);color:#fcd34d;font-weight:700;font-size:12.5px;letter-spacing:1.1px}
-.wx-pill i{width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24}
-.wx-cover h2{margin:18px 0 0;font-weight:900;line-height:.98;letter-spacing:-2px;font-size:clamp(34px,5.4vw,68px);color:#fff}
-.wx-cover h2 .b{display:block;background:linear-gradient(90deg,#5eead4,#38bdf8 55%,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.wx-cover .sub{margin-top:12px;font-size:clamp(16px,2vw,22px);font-weight:600;color:#dbe4ff}
-.wx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px;max-width:560px}
-.wx-stat{padding:13px 18px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);min-width:0}
-.wx-stat b{display:block;font-size:30px;font-weight:900;letter-spacing:-1px;line-height:1}
-.wx-stat span{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:#a9bbec;text-transform:uppercase;letter-spacing:1px}
-.wx-stat.hl{background:linear-gradient(135deg,rgba(45,212,191,.28),rgba(59,130,246,.22));border-color:rgba(94,234,212,.6)}
-.wx-foot{margin-top:22px;font-size:13.5px;color:#9fb3e8}
-.wx-foot b{color:#5eead4}
-.wx-scene{position:relative;flex:0 0 280px;height:370px;perspective:1300px}
-.wx-book{position:absolute;inset:0;transform:rotateY(-22deg) rotateX(5deg);transform-style:preserve-3d}
-.wx-front{position:absolute;inset:0;border-radius:6px 14px 14px 6px;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#eef3ff 100%);color:#0f1d4a;
-  box-shadow:26px 34px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.4)}
-.wx-front .top{height:92px;background:linear-gradient(135deg,#1d2f6f,#0f1a47);padding:20px 22px;color:#fff}
-.wx-front .top b{font-size:21px;font-weight:900}
-.wx-front .top small{display:block;margin-top:4px;font-size:11px;color:#9fb3e8;letter-spacing:1px}
-.wx-front .bar{height:7px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#818cf8)}
-.wx-front .body{padding:22px}
-.wx-front .big{font-size:70px;font-weight:900;letter-spacing:-3px;line-height:.9;color:#14235c}
-.wx-front .pq{font-size:20px;font-weight:800;color:#2563eb;margin-top:6px}
-.wx-front .t{margin-top:14px;font-size:14px;font-weight:700;line-height:1.3;color:#1e2b55}
-.wx-front .e{margin-top:8px;font-size:12px;color:#64748b}
-.wx-qa{position:absolute;left:-96px;bottom:-22px;width:210px;padding:12px 14px;border-radius:12px;background:#fff;color:#0f1d4a;
-  box-shadow:0 18px 44px rgba(0,0,0,.45);font-size:12px;transform:rotate(-4deg)}
-.wx-qa .h{font-weight:800;font-size:10.5px;color:#64748b;letter-spacing:1px}
-.wx-qa .opt{margin-top:6px;padding:6px 9px;border-radius:7px;background:#f1f5f9;font-weight:600}
-.wx-qa .ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.wx-qa .no{color:#94a3b8;text-decoration:line-through}
-.wx-seal{position:absolute;right:-26px;top:-26px;width:104px;height:104px;border-radius:50%;
-  background:conic-gradient(#fde68a,#f59e0b,#fde68a,#f59e0b,#fde68a);display:grid;place-items:center;box-shadow:0 10px 28px rgba(245,158,11,.45);transform:rotate(12deg)}
-.wx-seal div{width:88px;height:88px;border-radius:50%;background:#0f1a47;border:2px dashed #fcd34d;display:grid;place-items:center;text-align:center;color:#fcd34d;font-weight:900;font-size:11px;line-height:1.15}
-.wx-seal b{display:block;font-size:22px;color:#fff}
-.wx-stripe{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#818cf8,#f59e0b)}
-@media (max-width: 860px){
-  .wx-cover .inner{padding:32px 24px 40px}
-  .wx-scene{display:none}
-}
-@media (max-width: 560px){
-  .wx-cover{border-radius:16px;min-height:0}
-  .wx-cover .inner{padding:26px 18px 32px}
-  .wx-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .wx-stat{padding:12px 14px}
-  .wx-stat.wide{grid-column:1 / -1}
-  .wx-stat b{font-size:26px}
-  .wx-pill{font-size:11px;letter-spacing:.6px}
-}
 /* ── Home: section cards ──────────────────────────────────────── */
 .wx-sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:0 0 32px;align-items:stretch}
 .wx-card.practice{grid-row:span 2}
@@ -161,12 +99,83 @@
   .hero .hb-wrap{flex-direction:column;align-items:stretch}.hero .hb-wrap .badges.hb{width:100%}.hero .hb-wrap .badges.hb>span,.hero .hb-wrap .badges.hb>a{flex:1 1 auto;justify-content:center;text-align:center}.hero .hb-wrap a.hb-store{justify-content:center;width:100%;box-sizing:border-box}}
 @media (max-width:360px){.hero .badges.hb>span,.hero .badges.hb>a.hb-promo,.hero a.hb-store{font-size:11px;padding:5px 7px}.hero .badges.hb{gap:4px}}
 @media (prefers-reduced-motion:reduce){.hero .badges.hb a.hb-promo{animation:none}}
+/* WayExam study desk */
+body:not(.dark) {
+  --bg: #fcfcf9; --text: #182d31; --text-muted: #43585b; --text-subtle: #586968;
+  --primary: #24565a; --primary-dark: #143e42; --primary-soft: #e5efea;
+  --primary-line: #a7c4bd; --surface-alt: #f2f5f2; --border: #d8e1dd;
+}
+body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--border)}
+.navbar .navbar-brand {letter-spacing:-.045em}
+.navbar .navbar-brand i {color:var(--primary)}
+.pmp-overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,265px);gap:clamp(12px,4vw,60px);align-items:center;margin:0 0 20px}
+.pmp-overview .hero {background:transparent;box-shadow:none;border:0;border-radius:0;text-align:left;color:var(--text);padding:26px 0;margin:0;overflow:visible}
+.pmp-overview .hero:after,.pmp-overview .hero:before {display:none}
+.pmp-overview .hero-social {position:static!important;margin-bottom:12px}
+.pmp-overview .hero-social a {background:var(--surface-alt)!important;color:var(--text-muted)!important;box-shadow:none!important;border:1px solid var(--border)!important;width:auto!important;height:auto!important;padding:4px 8px;gap:6px;font:600 12px/1.4 Arial,sans-serif!important}
+.pmp-overview .hero-social a:after {content:'YouTube'}
+.pmp-overview .hero h1 {font-size:clamp(28px,4.3vw,60px);font-weight:750;line-height:1.03;letter-spacing:-.058em;color:var(--text);text-wrap:balance}
+.pmp-overview .hero p {color:var(--text-muted);opacity:1;line-height:1.55;max-width:51ch;margin-top:12px}
+.pmp-overview .hero .hb-wrap {flex-direction:row;align-items:center;gap:6px;margin-top:16px}
+.pmp-overview .hero .badges.hb {display:contents}
+.pmp-overview .hero .badges.hb>span {display:none}
+.pmp-overview .hero .badges a.hb-promo,.pmp-overview .hero a.hb-store {animation:none;box-shadow:none;text-shadow:none;backdrop-filter:none;flex:0 1 auto;width:auto;padding:8px 12px;font-size:12px;line-height:1.3;white-space:normal;text-align:left;font-weight:650;border-radius:9px}
+.pmp-overview .hero .badges a.hb-promo {background:#234c50;color:white}
+.pmp-overview .hero a.hb-store {background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.pmp-peek {position:relative;display:grid;align-content:center;gap:10px;padding:clamp(13px,2.2vw,28px);border:1px solid #cadbd7;border-radius:18px;color:#223f42;background:linear-gradient(125deg,#f3faf7 3%,#dceee9 56%,#e8e8f4);box-shadow:inset 0 1px 2px white,0 6px 18px #163d3d0c;text-decoration:none}
+.pmp-peek:hover {color:#152e32;border-color:#87aaa5}
+.pmp-peek .peek-title {display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:700}
+.pmp-peek strong {font-size:clamp(24px,3.3vw,42px);line-height:1;letter-spacing:-.06em}
+.pmp-peek small {display:block;font-size:12px;line-height:1.3;color:#4a6262}
+.pmp-peek svg {width:100%;height:39px;background:repeating-linear-gradient(to bottom,transparent 0 12px,#4569601a 12px 13px)}
+.pmp-shelf {position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(155px,.78fr) minmax(0,1.7fr);align-items:center;gap:4%;margin:0 0 25px;padding:clamp(22px,3.5vw,48px);border:1px solid #d4e0dc;border-radius:19px;background:linear-gradient(112deg,#e9f1ed,#eaf2f6 55%,#f7ede1);color:#17363b}
+.pmp-shelf h2 {font-size:clamp(26px,3.6vw,52px);line-height:1.03;font-weight:720;letter-spacing:-.065em;color:inherit;text-wrap:balance}
+.pmp-shelf .shelf-caption {margin:12px 0 0;color:#496367;font-size:13px}
+.pmp-books {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:clamp(9px,1.8vw,24px);align-items:end;max-width:680px}
+.pmp-book {--cover:#b4cfde;--edge:#65869b;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;max-width:190px;aspect-ratio:.76;text-align:center;border-radius:3px 6px 6px 3px;border:1px solid var(--edge);color:#193c4a;background:linear-gradient(90deg,#ffffff4a 0%,#00000012 2%,#ffffff52 4%,transparent 5.7%),linear-gradient(120deg,#ffffff24,transparent 55%,#00000009),var(--cover);box-shadow:2px -2px 0 #f4eee2,3px -3px 0 var(--edge),4px 6px 8px -4px #34454166;text-decoration:none;transition:transform .18s ease}
+.pmp-book:nth-child(3n+2) {--cover:#bcdbcd;--edge:#7a9c91;color:#24483e}
+.pmp-book:nth-child(3n+3) {--cover:#e5c9ae;--edge:#b39880;color:#4a382d}
+.pmp-book:before,.pmp-book:after {content:"";position:absolute;left:11%;right:8%;height:1px;background:currentColor;opacity:.28}
+.pmp-book:before {top:12%}.pmp-book:after {bottom:12%}
+.pmp-book span {display:block;padding:0 8%;font:600 clamp(14px,2.4vw,32px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.055em;overflow-wrap:anywhere}
+.pmp-book:hover,.pmp-book:focus-visible {transform:translateY(-4px);color:inherit}
+.wx-card {scroll-margin-top:80px}
+body:not(.dark) .wx-card {border-radius:18px;box-shadow:0 3px 11px #22352c09}
+body:not(.dark) .wx-card.status {background:linear-gradient(135deg,#f7fbfa,#edf4f1 68%,#efeff8)}
+body:not(.dark) .wx-card .ic {width:40px;height:40px;flex-basis:40px;font-size:17px;background:#e6eee8;color:#365953}
+body:not(.dark) .wx-card.blog .ic {background:#f4e9db;color:#796044}
+body:not(.dark) .wx-b:is(.rand,.dom,.meth,.mock) {background:#f5f7f3;border-color:#cfdbd5;color:#27494a}
+body:not(.dark) .wx-b.mock {background:#f1eef6;border-color:#ded8e8;color:#534461}
+body:not(.dark) .wx-b.lock {opacity:1}
+body:not(.dark) .wx-card .sample {color:#42645b;background:#e0ebe4}
+.wx-spark polyline {stroke:#477f77}
+.wx-bar .track .fill {background:#7eaaa0}
+body:has(.pmp-dock) .footer {padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
+.pmp-dock {display:flex;justify-content:center;gap:4px;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:80;border-radius:999px;background:#151717;color:white;padding:5px;box-shadow:0 5px 22px #0003;border:1px solid #323635;max-width:calc(100% - 20px)}
+.pmp-dock a {display:grid;place-items:center;min-height:42px;padding:0 clamp(12px,3.5vw,27px);color:white;border-radius:999px;line-height:1.2;font-family:inherit;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+.pmp-dock a[aria-current] {background:#f6f6ef;color:#202523}
+.pmp-dock a:focus-visible,.pmp-book:focus-visible,.pmp-peek:focus-visible {outline:3px solid #d1974b;outline-offset:2px}
+@media(max-width:640px){
+ .pmp-overview {grid-template-columns:minmax(0,1fr) minmax(98px,33%);gap:12px}
+ .pmp-overview .hero {padding:12px 0 6px}
+ .pmp-overview .hero h1 {font-size:clamp(23px,7vw,35px)}
+ .pmp-overview .hero p {font-size:13px}
+ .pmp-overview .hero .hb-wrap {margin-top:10px}
+ .pmp-peek {border-radius:13px;gap:8px}
+ .pmp-shelf {grid-template-columns:1fr;padding:20px 17px 24px;gap:19px}
+ .pmp-shelf h2 {font-size:27px}.pmp-shelf .shelf-caption {margin-top:4px}
+ .pmp-books {gap:12px}.pmp-book {max-width:none}.pmp-book span {font-size:clamp(13px,4.25vw,24px)}
+}
+@media(prefers-reduced-motion:reduce){.pmp-book {transition:none}}
+@media print{.pmp-dock{display:none}}
+
 </style>
 {% endblock %}
 
 {% block content %}
 
-<!-- Top banner -->
+<!-- Study overview -->
+<div class="pmp-overview">
 <section class="hero" style="position:relative;">
     <div class="hero-social" style="position:absolute;top:16px;right:20px;display:flex;gap:8px;z-index:2;">
         <a href="https://www.youtube.com/@pmpquiz" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"
@@ -175,7 +184,7 @@
         </a>
     </div>
     <h1>PMP Exam Practice</h1>
-    <p>Rebuilt for PMBOK 8 and the 2026 exam content outline, including Agile and Hybrid. Practise {{ "{:,}".format(total_questions) }} scenario-based questions by domain, difficulty, and mode - every one with a full written explanation.</p>
+    <p>Practise {{ "{:,}".format(total_questions) }} scenarios for the 2026 exam. Work by domain, review each explanation and track your progress.</p>
     {% set _show_store = not (current_user.is_authenticated and current_user.is_paid_premium()) %}
     <div class="hb-wrap">
         <div class="badges hb">
@@ -196,49 +205,15 @@
     </div>
 </section>
 
-<!-- Cover visual -->
-<section class="wx-cover" aria-label="WayExam PMP practice questions">
-  <div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
-  <div class="inner">
-    <div class="left">
-      <div class="wx-pill"><i></i>2026 EDITION &middot; REBUILT FOR PMBOK 8</div>
-      <h2>PROJECT MANAGEMENT<span class="b">PROFESSIONAL</span></h2>
-      <div class="sub">Certification Exam &middot; Practice Questions</div>
-      <div class="wx-stats">
-        <div class="wx-stat hl"><b>{{ "{:,}".format(total_questions) }}</b><span>Questions</span></div>
-        <div class="wx-stat"><b>100%</b><span>Explained</span></div>
-        <div class="wx-stat wide"><b>PMBOK 8</b><span>2026 exam aligned</span></div>
-      </div>
-      <div class="wx-foot"><b>&#9679;</b> Original scenario-based questions &nbsp;&middot;&nbsp; Progress auto-saves &nbsp;&middot;&nbsp; Mock exams</div>
-    </div>
-    <div class="wx-scene" aria-hidden="true">
-      <div class="wx-book"><div class="wx-front">
-        <div class="top"><b>WayExam</b><small>2026 EDITION</small></div>
-        <div class="bar"></div>
-        <div class="body">
-          <div class="big">{{ "{:,}".format(total_questions) }}</div>
-          <div class="pq">practice questions</div>
-          <div class="t">Project Management Professional Certification</div>
-          <div class="e">Every question with a full written explanation</div>
-        </div>
-      </div></div>
-      <div class="wx-qa">
-        <div class="h">QUESTION 1,284 &middot; EXPLAINED</div>
-        <div class="opt no">A. Escalate to the sponsor</div>
-        <div class="opt ok">&#10003; C. Review the risk register</div>
-        <div class="opt no">D. Update the schedule</div>
-      </div>
-      <div class="wx-seal"><div><span><b>480</b>chars per<br>explanation</span></div></div>
-    </div>
-  </div>
-  <div class="wx-stripe"></div>
-</section>
+<a class="pmp-peek" href="#progress"><span class="peek-title">Study progress <span aria-hidden="true">↗</span></span><strong>{{ status.overall_accuracy }}%</strong><small>{% if status.sample %}Sample accuracy{% else %}Your accuracy{% endif %}</small><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ status.spark }}" fill="none" stroke="#548078" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></a>
+</div>
+{% if eco_domains %}<section class="pmp-shelf"><div><h2>Practise by domain</h2><p class="shelf-caption">PMBOK 8 · 2026 exam domains</p></div><div class="pmp-books">{% for d in eco_domains[:3] %}{% if current_user.is_authenticated %}<button class="pmp-book" type="submit" form="domain-form-{{ loop.index }}"><span>{{ d.name }}</span></button>{% else %}<a class="pmp-book" href="{{ url_for('login') }}"><span>{{ d.name }}</span></a>{% endif %}{% endfor %}</div></section>{% endif %}
 
 <!-- Section shortcuts -->
 <section class="wx-sections" aria-label="Go to">
 
   <!-- Practice hub (50%) -->
-  <div class="wx-card practice">
+  <div class="wx-card practice" id="practice">
     <div class="hd">
       <div class="ic"><i class="fas fa-pen-to-square"></i></div>
       <div>
@@ -291,7 +266,7 @@
       <div class="wx-btns c3">
         {% for d in eco_domains[:3] %}
           {% if current_user.is_authenticated %}
-          <form method="POST" action="{{ url_for('quiz_begin') }}">
+          <form id="domain-form-{{ loop.index }}" method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="category">
             <input type="hidden" name="filter_type" value="eco2026_domain">
             <input type="hidden" name="filter_value" value="{{ d.name }}">
@@ -358,7 +333,7 @@
   </div>
 
   <!-- My status preview -->
-  <div class="wx-card status link">
+  <div class="wx-card status link" id="progress">
     <a class="stretch" href="{{ url_for('my_status') if current_user.is_authenticated else url_for('signup') }}" aria-label="Go to my study status"></a>
     <div class="hd">
       <div class="ic"><i class="fas fa-chart-line"></i></div>
@@ -393,7 +368,7 @@
   </div>
 
   <!-- Blog -->
-  <div class="wx-card blog link">
+  <div class="wx-card blog link" id="guides">
     <a class="stretch" href="{{ url_for('blog_index') }}" aria-label="Go to the blog"></a>
     <div class="hd">
       <div class="ic"><i class="fas fa-book-open"></i></div>
@@ -418,4 +393,17 @@
   <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Get the PDF edition <i class="fas fa-arrow-up-right-from-square"></i></a>
 </div>
 
+<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#progress">Progress</a><a href="#guides">Guides</a></nav>
+<script>(function(){
+  const dock=document.querySelector('.pmp-dock');
+  if(!dock) return;
+  const links=Array.from(dock.querySelectorAll('a'));
+  function select(hash){
+    const selected=links.find(link=>link.hash===hash)||links[0];
+    links.forEach(link=>{if(link===selected)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+  }
+  select(location.hash);
+  window.addEventListener('hashchange',()=>select(location.hash));
+  dock.addEventListener('click',event=>{const link=event.target.closest('a');if(link)select(link.hash);});
+})();</script>
 {% endblock %}
