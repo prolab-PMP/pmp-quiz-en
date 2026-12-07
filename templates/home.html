@@ -122,7 +122,7 @@ body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--bor
 .pmp-overview .hero .badges a.hb-promo,.pmp-overview .hero a.hb-store {animation:none;box-shadow:none;text-shadow:none;backdrop-filter:none;flex:0 1 auto;width:auto;padding:8px 12px;font-size:12px;line-height:1.3;white-space:normal;text-align:left;font-weight:650;border-radius:9px}
 .pmp-overview .hero .badges a.hb-promo {background:#234c50;color:white}
 .pmp-overview .hero a.hb-store {background:var(--surface);color:var(--text);border:1px solid var(--border)}
-.pmp-peek {position:relative;display:grid;align-content:center;gap:10px;padding:clamp(13px,2.2vw,28px);border:1px solid #cadbd7;border-radius:18px;color:#223f42;background:linear-gradient(125deg,#f3faf7 3%,#dceee9 56%,#e8e8f4);box-shadow:inset 0 1px 2px white,0 6px 18px #163d3d0c;text-decoration:none}
+.pmp-peek {position:relative;display:grid;align-content:center;gap:10px;padding:clamp(13px,2.2vw,28px);border:1px solid #cadbd7;border-radius:18px;color:#223f42;background:linear-gradient(125deg,#f3faf7 3%,#e2f1ed 56%,#f0ecf8);box-shadow:inset 0 1px 2px white,0 6px 18px #163d3d0c;text-decoration:none}
 .pmp-peek:hover {color:#152e32;border-color:#87aaa5}
 .pmp-peek .peek-title {display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:700}
 .pmp-peek strong {font-size:clamp(24px,3.3vw,42px);line-height:1;letter-spacing:-.06em}
@@ -132,9 +132,9 @@ body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--bor
 .pmp-shelf h2 {font-size:clamp(26px,3.6vw,52px);line-height:1.03;font-weight:720;letter-spacing:-.065em;color:inherit;text-wrap:balance}
 .pmp-shelf .shelf-caption {margin:12px 0 0;color:#496367;font-size:13px}
 .pmp-books {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:clamp(9px,1.8vw,24px);align-items:end;max-width:680px}
-.pmp-book {--cover:#b4cfde;--edge:#65869b;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;max-width:190px;aspect-ratio:.76;text-align:center;border-radius:3px 6px 6px 3px;border:1px solid var(--edge);color:#193c4a;background:linear-gradient(90deg,#ffffff4a 0%,#00000012 2%,#ffffff52 4%,transparent 5.7%),linear-gradient(120deg,#ffffff24,transparent 55%,#00000009),var(--cover);box-shadow:2px -2px 0 #f4eee2,3px -3px 0 var(--edge),4px 6px 8px -4px #34454166;text-decoration:none;transition:transform .18s ease}
-.pmp-book:nth-child(3n+2) {--cover:#bcdbcd;--edge:#7a9c91;color:#24483e}
-.pmp-book:nth-child(3n+3) {--cover:#e5c9ae;--edge:#b39880;color:#4a382d}
+.pmp-book {--cover:#cbdeed;--edge:#94acbf;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;max-width:190px;aspect-ratio:.76;text-align:center;border-radius:3px 6px 6px 3px;border:1px solid var(--edge);color:#193c4a;background:linear-gradient(90deg,#ffffff4a 0%,#00000012 2%,#ffffff52 4%,transparent 5.7%),linear-gradient(120deg,#ffffff24,transparent 55%,#00000009),var(--cover);box-shadow:2px -2px 0 #f4eee2,3px -3px 0 var(--edge),4px 6px 8px -4px #34454166;text-decoration:none;transition:transform .18s ease}
+.pmp-book:nth-child(3n+2) {--cover:#d1e8da;--edge:#9ab8aa;color:#24483e}
+.pmp-book:nth-child(3n+3) {--cover:#f2dcc9;--edge:#c4ac95;color:#4a382d}
 .pmp-book:before,.pmp-book:after {content:"";position:absolute;left:11%;right:8%;height:1px;background:currentColor;opacity:.28}
 .pmp-book:before {top:12%}.pmp-book:after {bottom:12%}
 .pmp-book span {display:block;padding:0 8%;font:600 clamp(14px,2.4vw,32px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.055em;overflow-wrap:anywhere}
@@ -149,7 +149,7 @@ body:not(.dark) .wx-b.mock {background:#f1eef6;border-color:#ded8e8;color:#53446
 body:not(.dark) .wx-b.lock {opacity:1}
 body:not(.dark) .wx-card .sample {color:#42645b;background:#e0ebe4}
 .wx-spark polyline {stroke:#477f77}
-.wx-bar .track .fill {background:#7eaaa0}
+.wx-bar .track .fill {background:#a9cdbe}
 body:has(.pmp-dock) .footer {padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
 .pmp-dock {display:flex;justify-content:center;gap:4px;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:80;border-radius:999px;background:#151717;color:white;padding:5px;box-shadow:0 5px 22px #0003;border:1px solid #323635;max-width:calc(100% - 20px)}
 .pmp-dock a {display:grid;place-items:center;min-height:42px;padding:0 clamp(12px,3.5vw,27px);color:white;border-radius:999px;line-height:1.2;font-family:inherit;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
@@ -203,19 +203,19 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 .pmp-frame {display:grid;grid-template-rows:48px minmax(25px,auto);gap:4px;align-items:center}
 .pmp-frame[hidden],.pmp-chart-toggle[hidden] {display:none}
 .pmp-frame .chart-label {align-self:start;font-family:inherit;font-size:clamp(10px,1.8vw,12px);line-height:1.2;font-weight:600;color:#405956}
-.pmp-peek .pmp-trend {width:100%;height:43px;color:#477a72}
-.pmp-columns {display:flex;height:100%;align-items:stretch;justify-content:space-around;gap:2px}
-.pmp-column {display:grid;min-width:0;flex:1;grid-template-rows:1fr auto;align-items:end;justify-items:center}
-.pmp-column i {width:53%;height:var(--level);border-radius:2px 2px 0 0;background:#638e87;transform-origin:bottom}
-.pmp-column:nth-child(3n+2) i {background:#809cb5}
-.pmp-column:nth-child(3n+3) i {background:#ba9277}
-.pmp-column span {display:block;font-size:clamp(7px,1.5vw,10px);line-height:1.2;color:#314d4b;padding-top:2px}
+.pmp-peek .pmp-trend {width:100%;height:43px;color:#678f89}
+.pmp-columns {display:grid;grid-template-rows:repeat(3,1fr);gap:1px;height:100%}
+.pmp-column {display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:center;gap:1px;min-width:0}
+.pmp-column i {width:var(--level);height:4px;min-height:4px;border-radius:4px;background:#a7cdbf;transform-origin:left}
+.pmp-column:nth-child(3n+2) i {background:#b4c9e4}
+.pmp-column:nth-child(3n+3) i {background:#ddc0ac}
+.pmp-column span {display:block;font-size:clamp(8px,1.8vw,10px);line-height:1.05;color:#314d4b;white-space:nowrap}
 .pmp-ratio {display:flex;align-items:center;gap:5px;justify-content:center}
 .pmp-peek .pmp-ratio svg {height:45px;width:45px;max-width:53%;background:none;flex-shrink:1}
 .ratio-key {display:grid;gap:2px;font-size:clamp(8px,1.4vw,11px);color:#344b4b}
 .ratio-key>span {display:flex;align-items:center;gap:3px}
-.ratio-key>span:before {content:"";width:6px;height:6px;border-radius:50%;background:#538379}
-.ratio-key>span+span:before {background:#dbc9bd}
+.ratio-key>span:before {content:"";width:6px;height:6px;border-radius:50%;background:#96c4b5}
+.ratio-key>span+span:before {background:#e8caba}
 .pmp-chart-toggle {position:absolute;top:6px;right:5px;border:0;background:transparent;color:#395a57;border-radius:5px;display:grid;place-items:center;width:24px;height:24px;cursor:pointer}
 .pmp-chart-toggle:focus-visible {outline:2px solid #456b67}
 .pmp-chart-toggle>span {width:8px;height:9px;border-inline:2px solid currentColor}
@@ -227,7 +227,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
  .pmp-column i {animation:pmp-grow .65s ease-out}
  .pmp-frame .ratio-correct {animation:pmp-ring .8s ease-out}
  @keyframes pmp-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
- @keyframes pmp-grow {from{transform:scaleY(0)}}
+ @keyframes pmp-grow {from{transform:scaleX(0)}}
  @keyframes pmp-ring {from{stroke-dasharray:0 100}}
  @keyframes pmp-appear {from{opacity:.25}}
 }
@@ -272,7 +272,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   <a class="pmp-peek" href="#progress">
     <span class="peek-title">{{ '학습현황' if korean else 'Study progress' }}</span>
     <strong>{{ status.overall_accuracy }}%</strong>
-    <small>{% if korean %}{{ '샘플 정답률' if status.sample else '전체 정답률' }}{% else %}{{ 'Sample accuracy' if status.sample else 'Overall accuracy' }}{% endif %}</small>
+    <small>Accuracy</small>
     <span class="pmp-frames">
       {% if status.daily %}
       <span class="pmp-frame" data-chart="trend">
@@ -292,7 +292,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
           {% for d in status.domains[:3] %}
           <span class="pmp-column" title="{{ d.name }} · {{ d.accuracy }}%" aria-label="{{ d.name }} {{ d.accuracy }}%">
             <i style="--level:{{ d.accuracy }}%"></i>
-            <span aria-hidden="true">{{ {'People':'인력','Process':'절차','Business Environment':'환경'}.get(d.name,d.name) if korean else {'Business Environment':'Business'}.get(d.name,d.name) }}</span>
+            <span aria-hidden="true">{{ d.name }}</span>
           </span>
           {% endfor %}
         </span>
@@ -302,8 +302,8 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
       <span class="pmp-frame" data-chart="ratio"{% if status.daily or status.domains %} hidden{% endif %}>
         <span class="pmp-ratio">
           <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="17" fill="none" stroke="#dbc9bd" stroke-width="7"/>
-            <circle class="ratio-correct" cx="24" cy="24" r="17" fill="none" stroke="#538379" stroke-width="7" pathLength="100" stroke-dasharray="{{ status.overall_accuracy }} 100" transform="rotate(-90 24 24)"/>
+            <circle cx="24" cy="24" r="17" fill="none" stroke="#e8caba" stroke-width="7"/>
+            <circle class="ratio-correct" cx="24" cy="24" r="17" fill="none" stroke="#96c4b5" stroke-width="7" pathLength="100" stroke-dasharray="{{ status.overall_accuracy }} 100" transform="rotate(-90 24 24)"/>
           </svg>
           <span class="ratio-key"><span>{{ '정답' if korean else 'Correct' }}</span><span>{{ '오답' if korean else 'Incorrect' }}</span></span>
         </span>
@@ -470,7 +470,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     <div class="hd">
       <div class="ic"><i class="fas fa-chart-line"></i></div>
       <div>
-        <h3>My Study Status{% if status.sample %}<span class="sample">SAMPLE</span>{% endif %}</h3>
+        <h3>{{ 'Study progress' if status.sample else 'My Study Status' }}</h3>
         <p class="tagline">{% if status.sample %}What your dashboard looks like after a few sessions{% else %}Your accuracy, trend, and weak areas{% endif %}</p>
       </div>
     </div>
@@ -547,7 +547,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
       frames[active].hidden = true;
       active = (active + 1) % frames.length;
       frames[active].hidden = false;
-    }, 4200);
+    }, 2500);
   }
   control.hidden = false;
   control.addEventListener('click', () => { paused = !paused; update(); });
