@@ -195,6 +195,42 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 .pmp-review button:focus-visible,.pmp-review a:focus-visible{outline:3px solid #bd8340;outline-offset:2px}
 .pmp-dock a{min-height:44px}
 @media(max-width:520px){.pmp-dock a{font-size:13px;padding-inline:clamp(7px,2.6vw,13px)}.pmp-review .review-sets{grid-template-columns:1fr}}
+.pmp-widget {position:relative;min-width:0}
+.pmp-widget .pmp-peek {gap:6px;min-width:0;padding:clamp(11px,1.8vw,22px)}
+.pmp-widget .peek-title {padding-right:20px;line-height:1.3}
+.pmp-widget .pmp-peek strong {font-variant-numeric:tabular-nums}
+.pmp-widget .pmp-frames {display:block;margin-top:4px}
+.pmp-frame {display:grid;grid-template-rows:48px minmax(25px,auto);gap:4px;align-items:center}
+.pmp-frame[hidden],.pmp-chart-toggle[hidden] {display:none}
+.pmp-frame .chart-label {align-self:start;font-family:inherit;font-size:clamp(10px,1.8vw,12px);line-height:1.2;font-weight:600;color:#405956}
+.pmp-peek .pmp-trend {width:100%;height:43px;color:#477a72}
+.pmp-columns {display:flex;height:100%;align-items:stretch;justify-content:space-around;gap:2px}
+.pmp-column {display:grid;min-width:0;flex:1;grid-template-rows:1fr auto;align-items:end;justify-items:center}
+.pmp-column i {width:53%;height:var(--level);border-radius:2px 2px 0 0;background:#638e87;transform-origin:bottom}
+.pmp-column:nth-child(3n+2) i {background:#809cb5}
+.pmp-column:nth-child(3n+3) i {background:#ba9277}
+.pmp-column span {display:block;font-size:clamp(7px,1.5vw,10px);line-height:1.2;color:#314d4b;padding-top:2px}
+.pmp-ratio {display:flex;align-items:center;gap:5px;justify-content:center}
+.pmp-peek .pmp-ratio svg {height:45px;width:45px;max-width:53%;background:none;flex-shrink:1}
+.ratio-key {display:grid;gap:2px;font-size:clamp(8px,1.4vw,11px);color:#344b4b}
+.ratio-key>span {display:flex;align-items:center;gap:3px}
+.ratio-key>span:before {content:"";width:6px;height:6px;border-radius:50%;background:#538379}
+.ratio-key>span+span:before {background:#dbc9bd}
+.pmp-chart-toggle {position:absolute;top:6px;right:5px;border:0;background:transparent;color:#395a57;border-radius:5px;display:grid;place-items:center;width:24px;height:24px;cursor:pointer}
+.pmp-chart-toggle:focus-visible {outline:2px solid #456b67}
+.pmp-chart-toggle>span {width:8px;height:9px;border-inline:2px solid currentColor}
+.pmp-chart-toggle[data-paused]>span {width:0;height:0;border:0;border-block:5px solid transparent;border-left:7px solid currentColor}
+.pmp-book .cover-mark {position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);width:19%;height:15%;object-fit:contain;opacity:.81;pointer-events:none}
+@media(prefers-reduced-motion:no-preference) {
+ .pmp-frame:not([hidden]) {animation:pmp-appear .45s ease-out}
+ .pmp-trend polyline {stroke-dasharray:1 1;animation:pmp-draw .85s ease-out}
+ .pmp-column i {animation:pmp-grow .65s ease-out}
+ .pmp-frame .ratio-correct {animation:pmp-ring .8s ease-out}
+ @keyframes pmp-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes pmp-grow {from{transform:scaleY(0)}}
+ @keyframes pmp-ring {from{stroke-dasharray:0 100}}
+ @keyframes pmp-appear {from{opacity:.25}}
+}
 </style>
 {% endblock %}
 
@@ -231,9 +267,62 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     </div>
 </section>
 
-<a class="pmp-peek" href="#progress"><span class="peek-title">Study progress <span aria-hidden="true">↗</span></span><strong>{{ status.overall_accuracy }}%</strong><small>{% if status.sample %}Sample accuracy{% else %}Your accuracy{% endif %}</small><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ status.spark }}" fill="none" stroke="#548078" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></a>
+{% with korean=false %}
+<div class="pmp-widget" data-pause="{{ '그래프 일시정지' if korean else 'Pause charts' }}" data-play="{{ '그래프 재생' if korean else 'Play charts' }}">
+  <a class="pmp-peek" href="#progress">
+    <span class="peek-title">{{ '학습현황' if korean else 'Study progress' }}</span>
+    <strong>{{ status.overall_accuracy }}%</strong>
+    <small>{% if korean %}{{ '샘플 정답률' if status.sample else '전체 정답률' }}{% else %}{{ 'Sample accuracy' if status.sample else 'Overall accuracy' }}{% endif %}</small>
+    <span class="pmp-frames">
+      {% if status.daily %}
+      <span class="pmp-frame" data-chart="trend">
+        <svg class="pmp-trend" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+          {% if status.daily|length > 1 %}
+          <polyline pathLength="1" points="{{ status.spark }}" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          {% else %}
+          <circle cx="150" cy="{{ status.spark.split(',')[-1] }}" r="4" fill="currentColor"/>
+          {% endif %}
+        </svg>
+        <span class="chart-label">{{ '일별 정답률' if korean else 'Daily accuracy' }}</span>
+      </span>
+      {% endif %}
+      {% if status.domains %}
+      <span class="pmp-frame" data-chart="domains"{% if status.daily %} hidden{% endif %}>
+        <span class="pmp-columns">
+          {% for d in status.domains[:3] %}
+          <span class="pmp-column" title="{{ d.name }} · {{ d.accuracy }}%" aria-label="{{ d.name }} {{ d.accuracy }}%">
+            <i style="--level:{{ d.accuracy }}%"></i>
+            <span aria-hidden="true">{{ {'People':'인력','Process':'절차','Business Environment':'환경'}.get(d.name,d.name) if korean else {'Business Environment':'Business'}.get(d.name,d.name) }}</span>
+          </span>
+          {% endfor %}
+        </span>
+        <span class="chart-label">{{ '영역별 정답률' if korean else 'Domain accuracy' }}</span>
+      </span>
+      {% endif %}
+      <span class="pmp-frame" data-chart="ratio"{% if status.daily or status.domains %} hidden{% endif %}>
+        <span class="pmp-ratio">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="17" fill="none" stroke="#dbc9bd" stroke-width="7"/>
+            <circle class="ratio-correct" cx="24" cy="24" r="17" fill="none" stroke="#538379" stroke-width="7" pathLength="100" stroke-dasharray="{{ status.overall_accuracy }} 100" transform="rotate(-90 24 24)"/>
+          </svg>
+          <span class="ratio-key"><span>{{ '정답' if korean else 'Correct' }}</span><span>{{ '오답' if korean else 'Incorrect' }}</span></span>
+        </span>
+        <span class="chart-label">{{ '정답·오답 비율' if korean else 'Answer mix' }}</span>
+      </span>
+    </span>
+  </a>
+  <button class="pmp-chart-toggle" type="button" hidden><span aria-hidden="true"></span></button>
 </div>
-{% if eco_domains %}<section class="pmp-shelf"><div><h2>Practise by domain</h2><p class="shelf-caption">PMBOK 8 · 2026 exam domains</p></div><div class="pmp-books">{% for d in eco_domains[:3] %}{% if current_user.is_authenticated %}<button class="pmp-book" type="submit" form="domain-form-{{ loop.index }}"><span>{{ d.name }}</span></button>{% else %}<a class="pmp-book" href="{{ url_for('login') }}"><span>{{ d.name }}</span></a>{% endif %}{% endfor %}</div></section>{% endif %}
+{% endwith %}
+</div>
+<!-- Cover symbols from Font Awesome Free 6.5.0, (c) Fonticons, Inc., CC BY 4.0: https://fontawesome.com/license/free -->
+{% macro book_mark(name) %}
+{% if name == "People" %}<img class="cover-mark" alt="" src="data:image/webp;base64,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">
+{% elif name == "Process" %}<img class="cover-mark" alt="" src="data:image/webp;base64,UklGRoYDAABXRUJQVlA4THkDAAAvX4ASEC+FoG3bGOz5c/jbHsPgzJTCtm3bVCSlQ23bNgy8ptBvYM6ACgQQJKN4jMIgAAAqUc+NDwdChJ7gugaKxSlESMXBjwXhQIAN5aJGVwVi6yb/LAVC+AGtAIC2bdumbaePMfe1bdu2bdu24uTatn3vXnOO/qXJylrjrBPnIaL/EwAEoN+8DdsLb5jXDwhokAoMWbJ5x/ai62f3AAIAxcBDz1nq80MDoA1BMfbka5b6aFdXKBRz35Axi4WzSL6ZA3UTxZqMzGLxLJGPJkAxmYzGUi3SJkO9FEtp0VhqyvhmoLS9ysjSI6+3FfFR9HpliaVnPIWljHSMXIia12ZmLN9SfeIxSy52GOIiCBctOTBy21Oah/F2E4hPh880j8RvIl2N71qKimOQQXUf4y16fWoO50GZ1z2/Li1bt3Js02JMxch05+Yt1xsPja4NoeoNIrlXr+L/iCT36lW8IcTTx0+4Hv/eqmX8FODcP6NVrLUGdazpULf7X92aisBR0L/ude0+zcWyyVCf1h98kp0+yOjBxAfdRB0A+c6SR+SmGcmHkUeg4hCwnJlDSp+GhbOsuzByLWoOIu1vMyuvzj1A/xfMkll5lj6Pg5YHxaSvzJJZMbNU55UOUIy8SpJWNFkOI++2Fy0PimmPSdIKk+S3vSFQtFt94yNLtBxGHoYHFN223v/MEt/+srQZFIACGDxjQdFFl5lyGLkCwQEBaDJi5oKi86f3AyD4tSjKHP4xWY6lz6MRHKCKciUI8jXUijbFMsYcJl5vK+IAQEOtcFD4SsABxhxG7kcQlyqqtLvBlMPIZQiNDBQjPyXLsfR+CEIjgxpWMeYw8VIrlUZGghxmzGHkHgRpXKDS6Q5TjkUuRk0KVwwB4+vJfouW3g5CcdEgVULAOsYcRv7cv3uP39+zIwBIlaA4ypRD47uXrwq+uLN3CqDV6vyQMYfGUo/0gFYIAZO/JsuhFU8x8XZPSIVQw0ZmeeV+5bkgUiHRcIrRxTLOQagQVHo8YfJgtOOCSgdM/WLmYXzbGlIlCM4zeZBxQMWgP3rZaGi15Ce3Uf/3lCqH016xD6RSATst8zB73qJiNUxnNIfIAxBUWqTVJcbyLIuTEKoFxVRaLCvVuU8UVVesJFNMVjxl5JnWIpVDwPQLLPnZlqYQNIKKZrN2/3DjZtHzh1f1BQSuAA==">
+{% elif name == "Business Environment" %}<img class="cover-mark" alt="" src="data:image/webp;base64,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">
+{% endif %}
+{% endmacro %}
+{% if eco_domains %}<section class="pmp-shelf"><div><h2>Practise by domain</h2><p class="shelf-caption">2026 PMP exam domains · PMI Exam Content Outline</p></div><div class="pmp-books">{% for d in eco_domains[:3] %}{% if current_user.is_authenticated %}<button class="pmp-book" type="submit" form="domain-form-{{ loop.index }}"><span>{{ d.name }}</span>{{ book_mark(d.name) }}</button>{% else %}<a class="pmp-book" href="{{ url_for('login') }}"><span>{{ d.name }}</span>{{ book_mark(d.name) }}</a>{% endif %}{% endfor %}</div></section>{% endif %}
 
 <!-- Section shortcuts -->
 <section class="wx-sections" aria-label="Go to">
@@ -436,6 +525,43 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Get the PDF edition <i class="fas fa-arrow-up-right-from-square"></i></a>
 </div>
 
+<script>
+(() => {
+  const widget = document.querySelector('.pmp-widget');
+  if (!widget) return;
+  const frames = Array.from(widget.querySelectorAll('[data-chart]'));
+  if (frames.length < 2) return;
+  const control = widget.querySelector('.pmp-chart-toggle');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = reduced.matches;
+  let inView = true;
+  let active = 0;
+  let timer;
+  function update() {
+    window.clearInterval(timer);
+    control.toggleAttribute('data-paused', paused);
+    control.setAttribute('aria-label', paused ? widget.dataset.play : widget.dataset.pause);
+    control.title = control.getAttribute('aria-label');
+    if (paused || !inView || document.hidden) return;
+    timer = window.setInterval(() => {
+      frames[active].hidden = true;
+      active = (active + 1) % frames.length;
+      frames[active].hidden = false;
+    }, 4200);
+  }
+  control.hidden = false;
+  control.addEventListener('click', () => { paused = !paused; update(); });
+  reduced.addEventListener('change', () => { paused = reduced.matches; update(); });
+  document.addEventListener('visibilitychange', update);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      inView = entries[0].isIntersecting;
+      update();
+    }).observe(widget);
+  }
+  update();
+})();
+</script>
 <nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#review">Mistakes / Bookmarks</a><a href="#progress">Progress</a></nav>
 <script>(function(){
   const dock=document.querySelector('.pmp-dock');
