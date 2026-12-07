@@ -41,6 +41,13 @@ body:not(.dark) {
 body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--border)}
 body:not(.dark) .navbar-nav a.active {background:#e6efeb;color:#244d4d}
 body:not(.dark) .navbar-nav a[href$="/pricing"],body:not(.dark) .navbar-nav a[href$="/upgrade"]{color:#805421!important}
+body:not(.dark) .navbar{background:#fffefa!important;box-shadow:0 1px 0 #dce4df;border-bottom:0}
+body:not(.dark) .navbar :is(.navbar-brand,.navbar-brand:hover,.navbar-nav a,.hamburger){color:#213d40!important}
+body:not(.dark) .navbar :is(.navbar-brand i,.navbar-nav a.active i){color:#386c65!important}
+body:not(.dark) .navbar .navbar-nav{background:#fffefa}
+body:not(.dark) .navbar .navbar-nav a:is(:hover,.active){background:#e8efea!important;color:#23483e!important;border-color:transparent}
+body:not(.dark) .navbar :is(.dark-toggle,select){background:#f3f6f2!important;color:#2c4d47!important;border-color:#c7d5ce!important}
+body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 </style>
     {% block head %}{% endblock %}
     <!-- Dark mode flash prevention: applied before render -->
