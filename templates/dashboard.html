@@ -251,7 +251,7 @@ body.dark .random-quick-btn { background: linear-gradient(135deg, rgba(124,58,23
     <div class="stat-card">
         <div class="icon-badge ib-danger"></div>
         <div class="stat-value" style="color:var(--danger)">{{ wrong_count }}</div>
-        <div class="stat-label">Wrong answers</div>
+        <div class="stat-label">Incorrect answers</div>
     </div>
 </div>
 {% endif %}
@@ -319,9 +319,9 @@ body.dark .random-quick-btn { background: linear-gradient(135deg, rgba(124,58,23
 
     <!-- Wrong-Answer Focused Practice -->
     <div class="card recommend-card">
-        <div class="card-header"><i class="fas fa-times-circle" style="color:#ef4444"></i> Wrong-Answer Focused Practice</div>
+        <div class="card-header"><i class="fas fa-times-circle" style="color:#ef4444"></i> Incorrect answers</div>
         {% if wrong_count > 0 %}
-        <p class="recommend-desc">You currently have <strong style="color:var(--danger)">{{ wrong_count }}</strong> wrong-answer items.</p>
+        <p class="recommend-desc"><strong style="color:var(--danger)">{{ wrong_count }}</strong> question{{ 's' if wrong_count != 1 else '' }} to retry.</p>
         <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="wrong_answers">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
@@ -333,13 +333,13 @@ body.dark .random-quick-btn { background: linear-gradient(135deg, rgba(124,58,23
                 </select>
             </div>
             <button class="btn btn-danger btn-block">
-                <i class="fas fa-redo"></i> Start wrong-answer practice
+                <i class="fas fa-redo"></i> Retry questions
             </button>
         </form>
         {% else %}
         <div class="empty-state" style="padding:18px 0;">
             <div class="icon" style="font-size:2rem;"><i class="fas fa-check-circle" style="color:var(--success)"></i></div>
-            <p style="margin-top:8px;">No wrong answers!<br>Keep up the great work.</p>
+            <p style="margin-top:8px;">No incorrect answers to review.</p>
         </div>
         {% endif %}
     </div>
@@ -399,7 +399,7 @@ body.dark .random-quick-btn { background: linear-gradient(135deg, rgba(124,58,23
                         {% if s.mode == 'random' %}Random
                         {% elif s.mode == 'pmbok8_exam' %}PMP Exam (8th)
                         {% elif s.mode == 'pmbok7_exam' %}PMP Exam (7th)
-                        {% elif s.mode == 'wrong_answers' %}Wrong-answer practice
+                        {% elif s.mode == 'wrong_answers' %}Incorrect answers
                         {% elif s.mode == 'bookmark' %}Bookmarked practice
                         {% elif s.mode == 'category' %}{{ s.filter_value or 'Category' }}
                         {% else %}{{ s.mode }}{% endif %}
@@ -449,7 +449,7 @@ body.dark .random-quick-btn { background: linear-gradient(135deg, rgba(124,58,23
 {% block scripts %}
 <style>
 /* ── Recommended modes cards (Mock Exam + Wrong-Answer) ── */
-.recommend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.recommend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .recommend-card { display: flex; flex-direction: column; }
 .recommend-card .card-header { font-size: 1rem; }
 .recommend-desc { font-size: 0.88rem; color: var(--text-muted); margin: 4px 0 12px; }

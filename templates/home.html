@@ -83,6 +83,8 @@
 .wx-card li small{display:block;color:var(--text-faint,#98A2B3);font-size:.82rem;margin-top:3px}
 .wx-pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 28px;padding:14px 20px;border-radius:14px;
   background:var(--surface,#fff);border:1px dashed var(--border-strong,#D0D5DD);color:var(--text-muted,#475467);font-size:.93rem}
+.wx-pdf > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.wx-pdf strong{color:var(--text);text-wrap:balance}
 .wx-pdf a{font-weight:700;color:var(--primary,#2563EB);text-decoration:none}
 /* hero badges: one line + signup promo + premium pill */
 .hero .hb-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1}
@@ -90,7 +92,7 @@
 .hero .badges.hb{flex-wrap:nowrap;gap:6px;margin-top:0}
 .hero .badges.hb>span,.hero .badges.hb>a{white-space:nowrap;flex-shrink:1;min-width:0}.hero .badges.hb>span{display:inline-block;text-align:center}
 .hero .badges.hb a.hb-promo{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#1f2937;text-decoration:none;background:linear-gradient(135deg,#fde047,#f59e0b);animation:hbPulse 2s infinite}
-.hero .badges.hb a.hb-promo span.t{background:none;padding:0;backdrop-filter:none;color:inherit;font-weight:inherit;display:inline}
+.hero .badges.hb a.hb-promo span.t{background:none;border:0;padding:0;font-size:inherit;backdrop-filter:none;color:inherit;font-weight:inherit;display:inline}
 @keyframes hbPulse{0%{box-shadow:0 0 0 0 rgba(250,204,21,.65)}70%{box-shadow:0 0 0 10px rgba(250,204,21,0)}100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}}
 .hero a.hb-store{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#2563eb;color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .hero a.hb-store i{color:#fde047}
@@ -137,7 +139,7 @@ body:not(.dark) .navbar {background:rgba(255,255,253,.94);border-color:var(--bor
 .pmp-book:nth-child(3n+3) {--cover:#f2dcc9;--edge:#c4ac95;color:#4a382d}
 .pmp-book:before,.pmp-book:after {content:"";position:absolute;left:11%;right:8%;height:1px;background:currentColor;opacity:.28}
 .pmp-book:before {top:12%}.pmp-book:after {bottom:12%}
-.pmp-book span {display:block;padding:0 8%;font:600 clamp(14px,2.4vw,32px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.055em;overflow-wrap:anywhere}
+.pmp-book span {display:block;padding:0 8%;font:600 clamp(14px,2.4vw,32px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.055em;overflow-wrap:normal}
 .pmp-book:hover,.pmp-book:focus-visible {transform:translateY(-4px);color:inherit}
 .wx-card {scroll-margin-top:80px}
 body:not(.dark) .wx-card {border-radius:18px;box-shadow:0 3px 11px #22352c09}
@@ -221,6 +223,19 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 .pmp-chart-toggle>span {width:8px;height:9px;border-inline:2px solid currentColor}
 .pmp-chart-toggle[data-paused]>span {width:0;height:0;border:0;border-block:5px solid transparent;border-left:7px solid currentColor}
 .pmp-book .cover-mark {position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);width:19%;height:15%;object-fit:contain;opacity:.81;pointer-events:none}
+.word-group{display:inline-block;max-width:100%;word-break:normal;overflow-wrap:normal}
+.hero .hb-wrap .t,.pmp-review h4,.wx-card h3,.wx-b small,.wx-b b,.peek-title,.chart-label{text-wrap:balance;word-break:normal}
+.pmp-dock a{text-align:center}
+@media(max-width:640px){
+ .pmp-overview .hero{display:contents}
+ .pmp-overview .hero-intro{grid-column:1;grid-row:1;min-width:0}
+ .pmp-overview .pmp-widget{grid-column:2;grid-row:1}
+ .pmp-overview .hero .hb-wrap{grid-column:1/-1;grid-row:2;margin:0;align-items:stretch}
+ .pmp-overview .hero .hb-wrap a{max-width:100%}
+ .pmp-dock{display:grid;width:max-content;grid-template-columns:max-content minmax(0,1fr) max-content}
+ .pmp-dock a{min-width:0;white-space:normal;padding-inline:clamp(6px,2vw,12px)}
+ .wx-pdf{display:grid;gap:12px}
+}
 @media(prefers-reduced-motion:no-preference) {
  .pmp-frame:not([hidden]) {animation:pmp-appear .45s ease-out}
  .pmp-trend polyline {stroke-dasharray:1 1;animation:pmp-draw .85s ease-out}
@@ -239,6 +254,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 <!-- Study overview -->
 <div class="pmp-overview">
 <section class="hero" style="position:relative;">
+    <div class="hero-intro">
     <div class="hero-social" style="position:absolute;top:16px;right:20px;display:flex;gap:8px;z-index:2;">
         <a href="https://www.youtube.com/@pmpquiz" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"
            style="background:#FF0000;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;color:#fff;text-decoration:none;font-size:17px;border:1px solid rgba(255,255,255,0.4);box-shadow:0 2px 6px rgba(0,0,0,0.18);">
@@ -247,6 +263,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     </div>
     <h1>PMP Exam Practice</h1>
     <p>Practise {{ "{:,}".format(total_questions) }} scenarios for the 2026 exam. Work by domain, review each explanation and track your progress.</p>
+    </div>
     {% set _show_store = not (current_user.is_authenticated and current_user.is_paid_premium()) %}
     <div class="hb-wrap">
         <div class="badges hb">
@@ -256,22 +273,22 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
             <span>{{ current_user.email.split('@')[0] }}</span>
             {% else %}
             {% set practice_label = {
-                'en': 'Try {} PMP questions without signing up',
-                'ko': '가입 없이 PMP {}문제 풀기',
-                'zh': '免注册练习 {} 道 PMP 题',
-                'es': 'Practica con {} preguntas PMP sin registrarte',
-                'ja': '登録なしでPMP問題を{}問解く'
+                'en': ('Try {} PMP questions', 'without signing up'),
+                'ko': ('가입 없이', 'PMP {}문제 풀기'),
+                'zh': ('免注册练习', '{} 道 PMP 题'),
+                'es': ('Practica con', '{} preguntas PMP', 'sin registrarte'),
+                'ja': ('登録なしで', 'PMP問題を{}問解く')
             } %}
             <a class="hb-promo" href="{{ url_for('free_mode') }}">
                 <i class="fas fa-play" aria-hidden="true"></i>
-                <span class="t">{{ practice_label[current_lang].format(config.FREE_QUESTION_LIMIT) }}</span>
+                <span class="t">{% for phrase in practice_label[current_lang] %}{% if not loop.first and current_lang != 'ja' %} {% endif %}<em class="word-group">{{ phrase.format(config.FREE_QUESTION_LIMIT) }}</em>{% endfor %}</span>
             </a>
             {% endif %}
         </div>
         {% if _show_store %}
         <a class="hb-store" href="{{ url_for('pricing') }}">
             <i class="fas fa-star"></i>
-            <span class="t"><b>Premium</b><em class="hb-d"> · progress tracking &amp; mock exams</em> · 3 months $19</span>
+            <span class="t"><b>Premium</b><em class="hb-d"> · progress tracking &amp; mock exams</em> · <span class="word-group">3 months $19</span></span>
         </a>
         {% endif %}
     </div>
@@ -372,7 +389,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     <div class="wx-grp">
       <div class="lb"><i class="fas fa-clipboard-check" style="color:#10b981"></i> Full mock exam</div>
       <div class="wx-btns c2">
-        {% for mode, label, q in [('pmbok8_exam','2026 exam (PMBOK 8)',185),('pmbok7_exam','Previous (PMBOK 7)',180)] %}
+        {% for mode, label, q in [('pmbok8_exam','2026 exam (PMBOK 8)',185),('pmbok7_exam','Previous (PMBOK 7)',180)] %}
           {% if current_user.is_authenticated %}
           <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="{{ mode }}">
@@ -428,11 +445,11 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     {% endif %}
 
     <section class="wx-grp pmp-review" id="review" aria-labelledby="review-heading">
-      <h4 id="review-heading">Mistakes &amp; bookmarks</h4>
+      <h4 id="review-heading">Incorrect answers &amp; bookmarks</h4>
       {% if current_user.is_authenticated %}
       <div class="review-sets">
         {% for mode, label, available, empty_message in [
-          ('wrong_answers', 'Missed questions', wrong_count, 'Questions you answer incorrectly will appear here.'),
+          ('wrong_answers', 'Incorrect answers', wrong_count, 'Questions you answer incorrectly will appear here.'),
           ('bookmark', 'Bookmarks', bookmark_count, 'Bookmark a question during practice to revisit it here.')
         ] %}
         <div class="review-set">
@@ -446,7 +463,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
               {% endfor %}
               <option value="{{ available }}">All ({{ available }})</option>
             </select>
-            <button type="submit">Practise {{ label|lower }}</button>
+            <button type="submit">{{ 'Retry questions' if mode == 'wrong_answers' else 'Practise bookmarks' }}</button>
           </form>
           {% else %}
           <p>{{ empty_message }}</p>
@@ -455,7 +472,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
         {% endfor %}
       </div>
       {% else %}
-      <p>Log in to practise questions you missed or saved as bookmarks.</p>
+      <p>Log in to review your incorrect answers and bookmarked questions.</p>
       <a class="review-login" href="{{ url_for('login') }}">Log in</a>
       {% endif %}
     </section>
@@ -531,8 +548,14 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 </section>
 
 <div class="wx-pdf">
-  <span><i class="fas fa-file-pdf" style="color:#dc2626;"></i>&nbsp; Prefer studying offline? All practice questions are also available as a PDF edition.</span>
-  <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Get the PDF edition <i class="fas fa-arrow-up-right-from-square"></i></a>
+  <div>
+    <strong>Free 150-question PDF</strong>
+    <a href="{{ url_for('download_free_pdf') if current_user.is_authenticated else url_for('signup') }}">{{ 'Download the free PDF' if current_user.is_authenticated else 'Sign up to download' }}</a>
+  </div>
+  <div>
+    <strong>Full question bank (PDF)</strong>
+    <a href="https://payhip.com/b/3mkGz" target="_blank" rel="noopener">Buy the full edition <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+  </div>
 </div>
 
 <script>
@@ -572,7 +595,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   update();
 })();
 </script>
-<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#review">Mistakes / Bookmarks</a><a href="#progress">Progress</a></nav>
+<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#review"><span><span class="word-group">Incorrect answers</span> <span class="word-group">&amp; bookmarks</span></span></a><a href="#progress">Progress</a></nav>
 <script>(function(){
   const dock=document.querySelector('.pmp-dock');
   if(!dock) return;

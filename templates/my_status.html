@@ -46,7 +46,7 @@
     </div>
     <div class="stat-card">
         <div class="stat-value" style="color:var(--danger)">{{ wrong_count }}</div>
-        <div class="stat-label">Wrong-answer count</div>
+        <div class="stat-label">Incorrect answers</div>
     </div>
     <div class="stat-card">
         <div class="stat-value">{{ sessions_count if sessions_count is defined else sessions|length }}</div>
@@ -359,7 +359,7 @@
                         {% if s.mode == 'random' %}Random
                         {% elif s.mode == 'pmbok7_exam' %}7th EditionExam
                         {% elif s.mode == 'pmbok8_exam' %}8th EditionExam
-                        {% elif s.mode == 'wrong_answers' %}Incorrect
+                        {% elif s.mode == 'wrong_answers' %}Incorrect answers
                         {% elif s.mode == 'bookmark' %}Bookmarked
                         {% elif s.mode == 'slicer' %}Slicer
                         {% else %}{{ s.mode }}{% endif %}

@@ -428,27 +428,27 @@
 <!-- ══════════ Special tab ══════════ -->
 <div id="tab-special" class="tab-content">
     <div class="card">
-        <div class="card-header"><i class="fas fa-times-circle" style="color:var(--danger)"></i> Incorrect Practice</div>
+        <div class="card-header"><i class="fas fa-times-circle" style="color:var(--danger)"></i> Incorrect answers</div>
         {% if wrong_count > 0 %}
-        <p style="margin-bottom:16px;">You currently have <strong style="color:var(--danger)">{{ wrong_count }}</strong> wrong-answer questions.</p>
+        <p style="margin-bottom:16px;"><strong style="color:var(--danger)">{{ wrong_count }}</strong> question{{ 's' if wrong_count != 1 else '' }} to retry.</p>
         <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="wrong_answers">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                 <select name="count" class="form-control" style="width:140px;">
-                    <option value="20">20Question</option>
-                    <option value="30">30Question</option>
-                    <option value="50">50Question</option>
-                    <option value="{{ wrong_count }}">All ({{ wrong_count }}Question)</option>
+                    <option value="20">20 questions</option>
+                    <option value="30">30 questions</option>
+                    <option value="50">50 questions</option>
+                    <option value="{{ wrong_count }}">All ({{ wrong_count }} questions)</option>
                 </select>
                 <button type="submit" class="btn btn-danger btn-lg">
-                    <i class="fas fa-redo"></i> Start wrong-answer practice
+                    <i class="fas fa-redo"></i> Retry questions
                 </button>
             </div>
         </form>
         {% else %}
         <div class="empty-state">
             <div class="icon"><i class="fas fa-check-circle" style="color:var(--success)"></i></div>
-            <p>No wrong answers! Keep up the great work!</p>
+            <p>No incorrect answers to review.</p>
         </div>
         {% endif %}
     </div>
@@ -459,10 +459,10 @@
             <input type="hidden" name="mode" value="random">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                 <select name="count" class="form-control" style="width:140px;">
-                    <option value="20">20Question</option>
-                    <option value="30" selected>30Question</option>
-                    <option value="50">50Question</option>
-                    <option value="100">100Question</option>
+                    <option value="20">20 questions</option>
+                    <option value="30" selected>30 questions</option>
+                    <option value="50">50 questions</option>
+                    <option value="100">100 questions</option>
                 </select>
                 <button type="submit" class="btn btn-primary btn-lg">
                     <i class="fas fa-shuffle"></i> Start random practice
