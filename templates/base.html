@@ -2,6 +2,7 @@
 <html lang="{{ current_lang|default('en') }}">
 <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="light">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PMP Quiz{% endblock %}</title>
     {# Canonical + Open Graph (always points to the primary host) #}
@@ -52,13 +53,19 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     {% block head %}{% endblock %}
     <!-- Dark mode flash prevention: applied before render -->
     <script>
-        if (localStorage.getItem('darkMode') === 'on') {
-            document.documentElement.classList.add('dark-preload');
-        }
+        // Start light unless the visitor explicitly selects dark with the current control.
+        let preferredDark = false;
+        try { preferredDark = localStorage.getItem('darkModeChoiceV2') === 'on'; } catch (_) {}
+        document.documentElement.classList.toggle('dark-preload', preferredDark);
+        document.documentElement.style.colorScheme = preferredDark ? 'dark' : 'light';
     </script>
     <style>.dark-preload body, body.dark { --preload: 1; }</style>
 </head>
 <body>
+    <script>
+        document.body.classList.toggle('dark', document.documentElement.classList.contains('dark-preload'));
+        document.documentElement.classList.remove('dark-preload');
+    </script>
     <nav class="navbar">
         <a href="{{ url_for('index') }}" class="navbar-brand">
             <i class="fas fa-graduation-cap"></i> PMP Exam
@@ -130,14 +137,14 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     <script>
     // ── Init dark mode ──
     (function() {
-        if (localStorage.getItem('darkMode') === 'on') {
-            document.body.classList.add('dark');
-        }
+        const btn = document.getElementById('darkToggleBtn');
+        if (btn && document.body.classList.contains('dark')) btn.innerHTML = '<i class="fas fa-sun"></i> Light';
     })();
 
     function toggleDarkMode() {
         const isDark = document.body.classList.toggle('dark');
-        localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        try { localStorage.setItem('darkModeChoiceV2', isDark ? 'on' : 'off'); localStorage.setItem('darkMode', isDark ? 'on' : 'off'); } catch (_) {}
         const btn = document.getElementById('darkToggleBtn');
         if (btn) btn.innerHTML = isDark
             ? '<i class="fas fa-sun"></i> Light'
@@ -147,3 +154,4 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     {% block scripts %}{% endblock %}
 </body>
 </html>
+
