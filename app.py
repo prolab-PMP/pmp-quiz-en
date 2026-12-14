@@ -1436,7 +1436,7 @@ def quiz_begin():
         query = query.filter(Question.pmbok7_domain.isnot(None))
 
     elif mode == 'pmbok8_exam':
-        count = 185
+        count = 180
         query = query.filter(Question.pmbok8_domain.isnot(None))
 
     elif mode == 'slicer':
