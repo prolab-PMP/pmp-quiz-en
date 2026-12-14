@@ -389,7 +389,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     <div class="wx-grp">
       <div class="lb"><i class="fas fa-clipboard-check" style="color:#10b981"></i> Full mock exam</div>
       <div class="wx-btns c2">
-        {% for mode, label, q in [('pmbok8_exam','2026 exam (PMBOK 8)',185),('pmbok7_exam','Previous (PMBOK 7)',180)] %}
+        {% for mode, label, q in [('pmbok8_exam','2026 exam (PMBOK 8)',180),('pmbok7_exam','Previous (PMBOK 7)',180)] %}
           {% if current_user.is_authenticated %}
           <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="{{ mode }}">

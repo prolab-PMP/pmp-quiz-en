@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}PMP Practice Exam Pricing - {{ public_bank_size() }} Questions from $4/month | WayExam{% endblock %}
 {% block head %}
-<meta name="description" content="PMP practice exam plans from $19: full access to {{ public_bank_size() }} PMBOK 8 and 7 questions, 180/185-question mock exams and analytics. 7-day free trial, no auto-renewal.">
+<meta name="description" content="PMP practice exam plans from $19: full access to {{ public_bank_size() }} PMBOK 8 and 7 questions, 180-question mock exams and analytics. 7-day free trial, no auto-renewal.">
 <meta name="robots" content="index, follow">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I try before I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Signing up gives you a 7-day Premium trial with full access to all questions, with no payment information required. Without an account, start with {{ config.FREE_QUICK_COUNT }} questions or choose up to {{ config.FREE_QUESTION_LIMIT }}."}}, {"@type": "Question", "name": "Are the questions up to date?", "acceptedAnswer": {"@type": "Answer", "text": "The question set covers PMBOK 8 and 7, agile and hybrid scenarios, and the current PMI Exam Content Outline. Questions are reviewed and updated continuously."}}, {"@type": "Question", "name": "Does my plan auto-renew?", "acceptedAnswer": {"@type": "Answer", "text": "No. You pay once for 3, 6, or 12 months of access. When it expires, nothing is charged unless you choose to renew."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Checkout is handled securely by PayPal."}}]}</script>
 {% endblock %}
@@ -41,7 +41,7 @@
     </div>
     <ul style="list-style:none; padding:0; line-height:2; font-size:0.95rem;">
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Unlimited access to all <strong>{{ public_bank_size() }} questions</strong> (PMBOK 8 &amp; 7, Agile/Hybrid, current ECO)</li>
-        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Full-length PMP-style mock exams (180 / 185 questions)</li>
+        <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Full-length PMP-style mock exams (180 questions)</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Automated wrong-answer notes and daily accuracy analytics</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Per-domain and per-difficulty practice modes</li>
         <li><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i> Question translation toggle: Korean / Chinese / Spanish / Japanese</li>
