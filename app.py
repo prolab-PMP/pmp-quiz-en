@@ -18,6 +18,7 @@ from models import (db, User, Question, QuizSession, QuizAnswer, WrongAnswer,
                     UserAnswerStat, QuestionGlobalStat, Bookmark, QuestionReport,
                     QuestionComment, QuestionCommentVote, QuestionCommentReport,
                     BlogPost)
+from payment_notices import paypal_notice, lemon_notice, start_dispatcher
 from migrate import auto_migrate  # DB schema auto-sync (additive)
 
 app = Flask(__name__)
@@ -1055,6 +1056,7 @@ def paypal_capture_order(order_id):
             db.session.commit()
             print(f'[referral] +1mo bonus granted to {current_user.email} and referrer {ref.email}')
 
+    paypal_notice(current_user, order_id, first_capture, plan['months'], _paypal_mode())
     return jsonify({
         'status': 'COMPLETED',
         'redirect': url_for('payment_success'),
@@ -1174,6 +1176,7 @@ def webhook_lemonsqueezy():
         else:
             print(f'[referral] skipped: referrer {user.referrer_email} not paid premium')
 
+    lemon_notice(user, event_name, payload, months)
     return 'ok', 200
 
 
@@ -3749,3 +3752,4 @@ def _start_stats_logger(interval_seconds=3600, first_delay=90):
 
 
 _start_stats_logger()
+start_dispatcher(app)
