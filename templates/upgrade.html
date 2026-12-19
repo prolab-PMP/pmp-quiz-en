@@ -107,6 +107,9 @@ document.querySelectorAll('.paypal-button-wrap').forEach(function(container) {
             }).then(function(data) {
                 if (!data.id) throw new Error(data.error || 'PayPal order ID missing.');
                 status.textContent = '';
+                if (data.checkout && window.wayexamTrack) {
+                    window.wayexamTrack('begin_checkout', data.checkout);
+                }
                 return data.id;
             });
         },

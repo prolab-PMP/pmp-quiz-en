@@ -1,0 +1,90 @@
+{# Only load the analytics tag after opt-in. Keep the prompt in the page flow, clear of the quiz controls. #}
+{% set ko = current_lang == 'ko' %}
+<style>
+  #analytics-notice:not([hidden]) {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;padding:9px 14px;background:#eff6ff;color:#17355d;font-size:13px;line-height:1.5}
+  #analytics-notice a {color:inherit;text-decoration:underline}
+  #analytics-notice button {padding:6px 14px;color:inherit;border:1px solid #86a1c4;background:white;border-radius:7px;cursor:pointer;font:inherit;font-weight:600}
+</style>
+<aside id="analytics-notice" hidden aria-label="{{ '방문 분석 설정' if ko else 'Analytics settings' }}">
+    <span>{{ '방문 경로, 이용 시간, 구매 분석을 위해 Google Analytics 쿠키를 허용하시겠어요?' if ko else 'Allow Google Analytics cookies to measure visits, time on pages and purchases?' }}
+        <a href="{{ url_for('privacy') }}">{{ '개인정보 처리방침' if ko else 'Privacy' }}</a>
+    </span>
+    <span>
+        <button type="button" id="analytics-decline">{{ '거부' if ko else 'Decline' }}</button>
+        <button type="button" id="analytics-allow">{{ '허용' if ko else 'Allow' }}</button>
+    </span>
+</aside>
+<script>
+(() => {
+    const id = 'G-0Y6KYXFRNJ';
+    const key = 'wayexam.analytics.v1';
+    const notice = document.getElementById('analytics-notice');
+    const purchase = {{ ga_purchase|default(none)|tojson }};
+    let allowed = false;
+    let loaded = false;
+    function gtag() { window.dataLayer.push(arguments); }
+
+    function start() {
+        allowed = true;
+        window['ga-disable-' + id] = false;
+        if (loaded) return;
+        loaded = true;
+        // Exclude login redirects, payment parameters, fragments and any free-form searches.
+        const page = new URL(location.origin + location.pathname);
+        const params = new URLSearchParams(location.search);
+        for (const name of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+            const value = params.get(name);
+            if (value && /^[\p{L}\p{N} ._-]{1,100}$/u.test(value)) page.searchParams.set(name, value);
+        }
+        let referrer = '';
+        if (document.referrer) {
+            try { referrer = new URL(document.referrer).origin + '/'; } catch (_) {}
+        }
+        window.dataLayer = window.dataLayer || [];
+        gtag('js', new Date());
+        gtag('config', id, {
+            page_location: page.href, page_referrer: referrer,
+            cookie_domain: 'none', allow_google_signals: false, allow_ad_personalization_signals: false
+        });
+        window.wayexamTrack = (event, data) => {
+            if (!allowed) return;
+            try { gtag('event', event, {...data, send_to: id}); } catch (_) { /* Keep checkout independent. */ }
+        };
+        if (purchase) window.wayexamTrack('purchase', purchase);
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        script.referrerPolicy = 'origin';
+        document.head.appendChild(script);
+    }
+
+    function stop() {
+        allowed = false;
+        window['ga-disable-' + id] = true;
+        for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+            document.cookie = name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+        }
+    }
+    function choose(value) {
+        try { localStorage.setItem(key, value); } catch (_) {}
+        notice.hidden = true;
+        if (value === 'allow') start();
+        else stop();
+    }
+    document.getElementById('analytics-allow').onclick = () => choose('allow');
+    document.getElementById('analytics-decline').onclick = () => choose('decline');
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('analytics-settings').onclick = () => {
+            notice.hidden = false;
+            document.getElementById('analytics-decline').focus();
+        };
+    });
+    window.addEventListener('storage', event => {
+        if (event.key === key && event.newValue !== 'allow') stop();
+    });
+    let choice;
+    try { choice = localStorage.getItem(key); } catch (_) {}
+    if (choice === 'allow') start();
+    else if (choice !== 'decline') notice.hidden = false;
+})();
+</script>
