@@ -656,6 +656,7 @@ def free_upgrade():
 # ══════════════════════════════════════════════════════
 import hmac
 import hashlib
+import time
 import base64
 import urllib.request
 import urllib.error
@@ -967,6 +968,16 @@ def upgrade():
     )
 
 
+def _ga_checkout(plan):
+    """Only catalog data, never the PayPal description (it includes the buyer's email)."""
+    price = float(plan['price'])
+    return {
+        'currency': 'USD', 'value': price,
+        'items': [{'item_id': plan['key'], 'item_name': 'PMP Quiz ' + plan['label'],
+                   'price': price, 'quantity': 1}],
+    }
+
+
 @app.route('/api/paypal/create-order', methods=['POST'])
 @login_required
 def paypal_create_order():
@@ -1005,7 +1016,10 @@ def paypal_create_order():
     if not order.get('id'):
         print(f'[paypal] create-order response missing id: {order}')
         return jsonify({'error': 'paypal order id missing'}), 502
-    return jsonify({'id': order['id']})
+    result = {'id': order['id']}
+    if _paypal_mode() == 'live':
+        result['checkout'] = _ga_checkout(plan)
+    return jsonify(result)
 
 
 @app.route('/api/paypal/capture-order/<order_id>', methods=['POST'])
@@ -1057,6 +1071,10 @@ def paypal_capture_order(order_id):
             print(f'[referral] +1mo bonus granted to {current_user.email} and referrer {ref.email}')
 
     paypal_notice(current_user, order_id, first_capture, plan['months'], _paypal_mode())
+    if _paypal_mode() == 'live' and first_capture.get('status') == 'COMPLETED':
+        # Carry a small, one-use receipt across the redirect. Never expose a raw PayPal ID.
+        tx = hashlib.sha256(('wayexam:' + order_id).encode()).hexdigest()[:32]
+        session['ga_receipt'] = (tx, plan['key'], int(time.time()))
     return jsonify({
         'status': 'COMPLETED',
         'redirect': url_for('payment_success'),
@@ -1183,7 +1201,13 @@ def webhook_lemonsqueezy():
 @app.route('/payment/success')
 def payment_success():
     """User-facing redirect after successful checkout."""
-    return render_template('payment_success.html')
+    receipt = session.pop('ga_receipt', None)
+    purchase = None
+    if receipt and 0 <= time.time() - receipt[2] < 600:
+        plan = _paypal_plan(receipt[1])
+        if plan:
+            purchase = dict(_ga_checkout(plan), transaction_id=receipt[0])
+    return render_template('payment_success.html', ga_purchase=purchase), 200, {'Cache-Control': 'private, no-store'}
 
 
 @app.route('/payment/cancel')
