@@ -1,9 +1,59 @@
 {% extends "base.html" %}
-{% block title %}PMP Quiz - My Status{% endblock %}
+{% block title %}Progress - PMP Quiz{% endblock %}
 
+{% set can_practice = current_user.is_authenticated and (current_user.is_admin or current_user.is_paid_premium()) %}
 {% block content %}
-<h2 style="margin-bottom:20px;"><i class="fas fa-chart-line"></i> My Status</h2>
-{% if sample_mode and not is_free_preview %}
+<style>
+.progress-summary{grid-template-columns:repeat(4,minmax(0,1fr));font-variant-numeric:tabular-nums}
+.progress-summary .stat-card{min-width:0;overflow-wrap:anywhere}
+.progress-summary a{color:inherit}
+.progress-preview{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.progress-preview p{margin:4px 0;color:var(--text-muted);font-size:.9rem}
+.progress-preview a{font-weight:650;color:inherit}
+.progress-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.progress-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:1px solid var(--border);border-radius:12px;color:var(--text);background:var(--surface);text-decoration:none;font-size:.9rem;font-weight:600}
+.progress-links a:hover,.progress-links a:focus-visible{border-color:currentColor}
+.progress-block{margin:24px 0}
+.progress-block h3{margin:0 0 12px;font-size:1.12rem}
+.progress-block .card,.progress-block .chart-container{min-width:0}
+.progress-block canvas{max-width:100%}
+.progress-block .card-header{overflow-wrap:anywhere}
+.progress-block summary,.progress-account summary{cursor:pointer}
+.progress-block summary.card-header{display:list-item}
+.progress-block details.card:not([open]) summary{margin:0;padding:0;border:0}
+.progress-account{overflow-wrap:anywhere;color:var(--text-muted);font-size:.9rem}
+.progress-account p{margin:6px 0}
+.progress-weak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.progress-weak form{margin:0}
+.progress-weak button,.progress-weak .score{display:block;text-align:left;width:100%;height:100%;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px}
+.progress-weak button{cursor:pointer}
+.progress-row{display:grid;grid-template-columns:minmax(0,180px) minmax(40px,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.progress-row .name{overflow-wrap:anywhere}
+.progress-row .bar{height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.progress-row .result{text-align:right;min-width:75px;font-size:.82rem;color:var(--text-muted)}
+.progress-row form{margin:0}
+.progress-row button{min-height:40px}
+@media(max-width:640px){
+    .progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .progress-links a{flex:1 1 40%}
+    .progress-row{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px}
+    .progress-row .name,.progress-row .bar{grid-column:1}
+    .progress-row .result{grid-area:1/2/3/3;min-width:0}
+    .progress-row form{grid-area:1/3/3/4}
+}
+html{scroll-padding-top:80px}
+</style>
+<h2 style="margin-bottom:20px;"><i class="fas fa-chart-line"></i> Progress</h2>
+{% if not current_user.is_authenticated %}
+<section class="card progress-preview">
+    <div>
+        <strong>Sample progress</strong>
+        <p>These charts use sample data. Premium members can log in to see their own results.</p>
+    </div>
+    <a href="{{ url_for('login') }}">Log in</a>
+    <a href="{{ url_for('signup') }}">Sign up</a>
+</section>
+{% elif sample_mode and not is_free_preview %}
 <section aria-label="Study progress preview" style="margin:0 0 20px;padding:14px 18px;background:#eef5f1;border:1px solid #cadbd3;border-radius:12px;color:#244339">
     <strong>Your first practice session</strong>
     <p style="margin:5px 0 0">These charts use example answers. Complete a practice session to see your own results here.</p>
@@ -11,7 +61,7 @@
 {% elif sample_mode %}
 <div style="margin-bottom:20px;padding:14px 18px;background:linear-gradient(90deg,#fef3c7,#fde68a);border-left:4px solid #f59e0b;border-radius:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
     <i class="fas fa-eye" style="font-size:1.4rem;color:#92400e;"></i>
-    <div style="flex:1;min-width:240px;">
+    <div style="flex:1 1 240px;min-width:0;">
         {% if current_user.is_authenticated and current_user.validity_end %}
             {% if current_user.is_valid() %}
             <div style="font-weight:700;color:#78350f;font-size:0.95rem;">Trial active — analytics unlock after purchase</div>
@@ -32,78 +82,69 @@
 </div>
 {% endif %}
 
-<!-- Account Info & Engagement -->
-<div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+<div class="stats-grid progress-summary">
     <div class="stat-card">
-        <div class="stat-value" style="font-size:1.1rem;word-break:break-all;">{{ current_user.email }}</div>
-        <div class="stat-label">Account</div>
+        <div class="stat-value">{{ '%.1f'|format(overall_accuracy) }}%</div>
+        <div class="stat-label">Overall accuracy</div>
     </div>
     <div class="stat-card">
-        <div class="stat-value" style="color:{% if current_user.is_admin %}var(--primary){% elif validity_remaining and validity_remaining > 30 %}var(--success){% elif validity_remaining and validity_remaining > 0 %}var(--warning){% else %}var(--danger){% endif %}">
-            {% if current_user.is_admin %}Unlimited{% elif validity_remaining %}{{ validity_remaining }} days{% else %}Expired{% endif %}
-        </div>
-        <div class="stat-label">Days remaining</div>
+        <div class="stat-value">{{ sessions_count if sessions_count is defined else sessions|length }}</div>
+        <div class="stat-label">Practice sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ streak_days|default(0) }}</div>
+        <div class="stat-label">Day streak</div>
     </div>
     <div class="stat-card">
         <div class="stat-value" style="color:var(--danger)">{{ wrong_count }}</div>
         <div class="stat-label">Incorrect answers</div>
     </div>
-    <div class="stat-card">
-        <div class="stat-value">{{ sessions_count if sessions_count is defined else sessions|length }}</div>
-        <div class="stat-label">Total Attempts</div>
-    </div>
-    <div class="stat-card" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
-        <div class="stat-value" style="color:#92400e;">{{ streak_days|default(0) }}day</div>
-        <div class="stat-label">Streak</div>
-    </div>
-    <div class="stat-card" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">
-        <div class="stat-value" style="color:#1e40af;font-size:1.25rem;">{{ "%.1f"|format(overall_accuracy|default(0)) }}%</div>
-        <div class="stat-label">All Accuracy</div>
-    </div>
 </div>
+
+<nav class="progress-links" aria-label="Progress sections">
+    <a href="#tab-trend">Accuracy trend</a>
+    <a href="#tab-pmbok8">PMBOK 8</a>
+    <a href="#tab-pmbok7">PMBOK 7</a>
+    {% if current_user.is_authenticated %}<a href="#tab-history">Practice history</a>{% endif %}
+</nav>
 
 {% if weak_domains and weak_domains|length > 0 %}
 <div class="card" style="margin-top:16px;">
-    <div class="card-header"><i class="fas fa-bullseye" style="color:#ef4444"></i> Weak domains to reinforce <span style="font-size:0.78rem;color:var(--text-muted);font-weight:400;">— Click a card to start 30 questions immediately</span></div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;padding:6px 0;">
+    <div class="card-header"><i class="fas fa-bullseye" style="color:#ef4444"></i> Weak areas</div>
+    <div class="progress-weak">
     {% for w in weak_domains %}
-        <form method="POST" action="{{ url_for('quiz_begin') }}" style="flex:1;min-width:200px;margin:0;">
+        {% if can_practice %}
+        <form method="POST" action="{{ url_for('quiz_begin') }}">
             <input type="hidden" name="mode" value="slicer">
             <input type="hidden" name="count" value="30">
             <input type="hidden" name="filter_json" value="{{ w.filter_json|default('{}') }}">
-            <button type="submit" class="weak-card-btn"
-                    style="width:100%;text-align:left;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;cursor:pointer;transition:all .15s;">
-                <div style="font-size:0.85rem;color:#7f1d1d;font-weight:600;margin-bottom:4px;word-break:keep-all;">{{ w.name }}</div>
+            <button type="submit" class="weak-card-btn">
+        {% else %}
+            <div class="score">
+        {% endif %}
+                <div style="font-size:0.85rem;color:#7f1d1d;font-weight:600;margin-bottom:4px;word-break:keep-all;overflow-wrap:anywhere;">{{ w.name }}</div>
                 <div style="display:flex;align-items:center;gap:8px;">
                     <div style="flex:1;background:#fff;border-radius:4px;height:8px;overflow:hidden;">
                         <div style="height:100%;width:{{ w.accuracy }}%;background:#ef4444;"></div>
                     </div>
                     <span style="font-size:0.85rem;font-weight:700;color:#b91c1c;">{{ "%.0f"|format(w.accuracy) }}%</span>
                 </div>
-                <div style="margin-top:8px;font-size:0.78rem;color:#dc2626;font-weight:700;">
+        {% if can_practice %}
+                <div style="margin-top:8px;font-size:0.78rem;color:#b91c1c;font-weight:700;">
                     <i class="fas fa-play-circle"></i> Practice 30 in this domain →
                 </div>
             </button>
         </form>
+        {% else %}
+            </div>
+        {% endif %}
     {% endfor %}
     </div>
-    <p style="margin:10px 0 0;font-size:0.82rem;color:var(--text-muted);">
-        Click a weak-domain card to jump straight to 30 questions in that area.
-    </p>
 </div>
 {% endif %}
 
-<!-- Tabs -->
-<div class="tabs">
-    <button class="tab active" onclick="switchStatusTab('trend', this)">Accuracy trend</button>
-    <button class="tab" onclick="switchStatusTab('pmbok8', this)">PMBOK 8th Edition</button>
-    <button class="tab" onclick="switchStatusTab('pmbok7', this)">PMBOK 7th Edition</button>
-    <button class="tab" onclick="switchStatusTab('history', this)">Practice history</button>
-</div>
-
-<!-- ── Trend ── -->
-<div id="tab-trend" class="tab-content active">
-
+<section id="tab-trend" class="progress-block" aria-labelledby="trend-title">
+    <h3 id="trend-title">Study trends</h3>
     <!-- Practice Heatmap (GitHub-style) -->
     <div class="card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -147,12 +188,12 @@
         <div class="chart-container" style="position:relative;height:340px;">
             <canvas id="domainChart"></canvas>
         </div>
-        <p style="margin:8px 0 0;font-size:0.8rem;color:var(--text-muted);">Green ≥70% · Yellow 50–69% · Red <50%. Click a bar to start 30 questions in that domain.</p>
+        <p style="margin:8px 0 0;font-size:0.8rem;color:var(--text-muted);">Green ≥70% · Yellow 50–69% · Red &lt;50%.{% if can_practice %} Click a bar to start 30 questions in that domain.{% endif %}</p>
     </div>
     {% endif %}
 
     <!-- Multi-category chart grid -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-top:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:16px;">
 
         <!-- Performance Domain (7th Edition vs 8th Edition) — Radar -->
         {% if cat_stats and (cat_stats.pmbok7.pmbok7_domain or cat_stats.pmbok8.pmbok8_domain) %}
@@ -161,7 +202,7 @@
             <div class="chart-container" style="position:relative;height:320px;">
                 <canvas id="performanceRadar"></canvas>
             </div>
-            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Click a radar vertex/axis to start 30 questions in that domain</p>
+            {% if can_practice %}<p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Click a radar vertex/axis to start 30 questions in that domain</p>{% endif %}
         </div>
         {% endif %}
 
@@ -172,7 +213,7 @@
             <div class="chart-container" style="position:relative;height:320px;">
                 <canvas id="principlePolar"></canvas>
             </div>
-            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Larger radius = higher accuracy · click to start practice</p>
+            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Larger radius = higher accuracy{% if can_practice %} · click to start practice{% endif %}</p>
         </div>
         {% endif %}
 
@@ -183,7 +224,7 @@
             <div class="chart-container" style="position:relative;height:320px;">
                 <canvas id="methodologyDoughnut"></canvas>
             </div>
-            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Slice size = attempts, color intensity = accuracy · click a slice to start practice</p>
+            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Slice size = attempts, color intensity = accuracy{% if can_practice %} · click a slice to start practice{% endif %}</p>
         </div>
         {% endif %}
 
@@ -194,7 +235,7 @@
             <div class="chart-container" style="position:relative;height:320px;">
                 <canvas id="focusAreaBar"></canvas>
             </div>
-            <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Click a bar to start 30 questions in that focus area</p>
+            {% if can_practice %}<p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">Click a bar to start 30 questions in that focus area</p>{% endif %}
         </div>
         {% endif %}
 
@@ -219,76 +260,24 @@
                 <canvas id="weakTaskBar"></canvas>
             </div>
             <p style="margin:6px 0 0;font-size:0.78rem;color:var(--text-muted);">
-              Tasks with ≥3 attempts ranked by lowest accuracy. Click a bar to start 30 questions for that task.
+              Tasks with ≥3 attempts ranked by lowest accuracy.{% if can_practice %} Click a bar to start 30 questions for that task.{% endif %}
             </p>
         </div>
 
     </div>
-</div>
+</section>
 
+{% if can_practice %}
 <!-- Hidden form for chart clicks -->
 <form method="POST" action="{{ url_for('quiz_begin') }}" id="chart-quick-form" style="display:none;">
     <input type="hidden" name="mode" value="slicer">
     <input type="hidden" name="count" value="30">
     <input type="hidden" name="filter_json" id="chart-filter-json">
 </form>
+{% endif %}
 
-<!-- ── PMBOK 7th Edition ── -->
-<div id="tab-pmbok7" class="tab-content">
-
-    {% set groups7 = [
-        ('eco2021_domain',   '2021 ECO Domain'),
-        ('eco2021_task',     '2021 ECO Task'),
-        ('pmbok7_domain',    'Performance Domain'),
-        ('pmbok7_principle', 'Principle'),
-        ('methodology',      'Methodology'),
-    ] %}
-
-    {% for key, label in groups7 %}
-    {% set rows = cat_stats.pmbok7[key] %}
-    <div class="card" style="margin-bottom:16px;">
-        <div class="card-header" style="cursor:pointer;user-select:none;"
-             onclick="toggleSection('s7_{{ key }}')">
-            <span><i class="fas fa-layer-group" style="margin-right:6px;"></i>{{ label }}</span>
-            <span id="icon_s7_{{ key }}" style="float:right;font-size:0.85rem;color:var(--text-muted);">▼</span>
-        </div>
-        <div id="s7_{{ key }}">
-        {% if rows %}
-            <div style="padding:8px 0;">
-            {% for r in rows %}
-            <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);">
-                <div style="flex:0 0 180px;min-width:0;font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ r.name }}">{{ r.name }}</div>
-                <div style="flex:1;background:var(--surface);border-radius:4px;height:14px;overflow:hidden;">
-                    <div style="height:100%;width:{{ r.accuracy }}%;background:{% if r.accuracy >= 70 %}var(--success){% elif r.accuracy >= 50 %}var(--warning){% else %}var(--danger){% endif %};border-radius:4px;transition:width 0.4s;"></div>
-                </div>
-                <div style="flex:0 0 90px;text-align:right;font-size:0.82rem;color:var(--text-muted);">
-                    {{ r.correct }}/{{ r.total }}<br>
-                    <span class="badge {% if r.accuracy >= 70 %}badge-success{% elif r.accuracy >= 50 %}badge-warning{% else %}badge-danger{% endif %}" style="font-size:0.78rem;">{{ "%.0f"|format(r.accuracy) }}%</span>
-                </div>
-                <form method="POST" action="{{ url_for('quiz_begin') }}" style="margin:0;flex:0 0 auto;">
-                    <input type="hidden" name="mode" value="slicer">
-                    <input type="hidden" name="count" value="30">
-                    <input type="hidden" name="filter_json" value='{{ r.filter_json|default('{}') }}'>
-                    <button type="submit" class="row-play-btn" title="Practice 30 in this category"
-                            style="background:var(--primary,#2563eb);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-                        ▶ Practice
-                    </button>
-                </form>
-            </div>
-            {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty-state" style="padding:20px 0;"><p style="margin:0;">No practice data for this category.</p></div>
-        {% endif %}
-        </div>
-    </div>
-    {% endfor %}
-
-</div>
-
-<!-- ── PMBOK 8th Edition ── -->
-<div id="tab-pmbok8" class="tab-content">
-
+<section id="tab-pmbok8" class="progress-block" aria-labelledby="edition-8">
+    <h3 id="edition-8">PMBOK 8th Edition</h3>
     {% set groups8 = [
         ('eco2026_domain',   '2026 ECO Domain'),
         ('eco2026_task',     '2026 ECO Task'),
@@ -301,26 +290,22 @@
 
     {% for key, label in groups8 %}
     {% set rows = cat_stats.pmbok8[key] %}
-    <div class="card" style="margin-bottom:16px;">
-        <div class="card-header" style="cursor:pointer;user-select:none;"
-             onclick="toggleSection('s8_{{ key }}')">
-            <span><i class="fas fa-layer-group" style="margin-right:6px;"></i>{{ label }}</span>
-            <span id="icon_s8_{{ key }}" style="float:right;font-size:0.85rem;color:var(--text-muted);">▼</span>
-        </div>
-        <div id="s8_{{ key }}">
+    <details class="card" open>
+        <summary class="card-header">{{ label }}</summary>
         {% if rows %}
             <div style="padding:8px 0;">
             {% for r in rows %}
-            <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);">
-                <div style="flex:0 0 180px;min-width:0;font-size:0.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ r.name }}">{{ r.name }}</div>
-                <div style="flex:1;background:var(--surface);border-radius:4px;height:14px;overflow:hidden;">
+            <div class="progress-row">
+                <div class="name">{{ r.name }}</div>
+                <div class="bar">
                     <div style="height:100%;width:{{ r.accuracy }}%;background:{% if r.accuracy >= 70 %}var(--success){% elif r.accuracy >= 50 %}var(--warning){% else %}var(--danger){% endif %};border-radius:4px;transition:width 0.4s;"></div>
                 </div>
-                <div style="flex:0 0 90px;text-align:right;font-size:0.82rem;color:var(--text-muted);">
+                <div class="result">
                     {{ r.correct }}/{{ r.total }}<br>
                     <span class="badge {% if r.accuracy >= 70 %}badge-success{% elif r.accuracy >= 50 %}badge-warning{% else %}badge-danger{% endif %}" style="font-size:0.78rem;">{{ "%.0f"|format(r.accuracy) }}%</span>
                 </div>
-                <form method="POST" action="{{ url_for('quiz_begin') }}" style="margin:0;flex:0 0 auto;">
+                {% if can_practice %}
+                <form method="POST" action="{{ url_for('quiz_begin') }}">
                     <input type="hidden" name="mode" value="slicer">
                     <input type="hidden" name="count" value="30">
                     <input type="hidden" name="filter_json" value='{{ r.filter_json|default('{}') }}'>
@@ -329,22 +314,68 @@
                         ▶ Practice
                     </button>
                 </form>
+                {% endif %}
             </div>
             {% endfor %}
             </div>
         {% else %}
             <div class="empty-state" style="padding:20px 0;"><p style="margin:0;">No practice data for this category.</p></div>
         {% endif %}
-        </div>
-    </div>
+    </details>
     {% endfor %}
+</section>
 
-</div>
+<section id="tab-pmbok7" class="progress-block" aria-labelledby="edition-7">
+    <h3 id="edition-7">PMBOK 7th Edition</h3>
+    {% set groups7 = [
+        ('eco2021_domain',   '2021 ECO Domain'),
+        ('eco2021_task',     '2021 ECO Task'),
+        ('pmbok7_domain',    'Performance Domain'),
+        ('pmbok7_principle', 'Principle'),
+        ('methodology',      'Methodology'),
+    ] %}
 
-<!-- ── History ── -->
-<div id="tab-history" class="tab-content">
+    {% for key, label in groups7 %}
+    {% set rows = cat_stats.pmbok7[key] %}
+    <details class="card" open>
+        <summary class="card-header">{{ label }}</summary>
+        {% if rows %}
+            <div style="padding:8px 0;">
+            {% for r in rows %}
+            <div class="progress-row">
+                <div class="name">{{ r.name }}</div>
+                <div class="bar">
+                    <div style="height:100%;width:{{ r.accuracy }}%;background:{% if r.accuracy >= 70 %}var(--success){% elif r.accuracy >= 50 %}var(--warning){% else %}var(--danger){% endif %};border-radius:4px;transition:width 0.4s;"></div>
+                </div>
+                <div class="result">
+                    {{ r.correct }}/{{ r.total }}<br>
+                    <span class="badge {% if r.accuracy >= 70 %}badge-success{% elif r.accuracy >= 50 %}badge-warning{% else %}badge-danger{% endif %}" style="font-size:0.78rem;">{{ "%.0f"|format(r.accuracy) }}%</span>
+                </div>
+                {% if can_practice %}
+                <form method="POST" action="{{ url_for('quiz_begin') }}">
+                    <input type="hidden" name="mode" value="slicer">
+                    <input type="hidden" name="count" value="30">
+                    <input type="hidden" name="filter_json" value='{{ r.filter_json|default('{}') }}'>
+                    <button type="submit" class="row-play-btn" title="Practice 30 in this category"
+                            style="background:var(--primary,#2563eb);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+                        ▶ Practice
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding:20px 0;"><p style="margin:0;">No practice data for this category.</p></div>
+        {% endif %}
+    </details>
+    {% endfor %}
+</section>
+
+{% if current_user.is_authenticated %}
+<section id="tab-history" class="progress-block" aria-labelledby="history-title">
     <div class="card">
-        <div class="card-header"><i class="fas fa-clock-rotate-left"></i> All Practice history</div>
+        <div class="card-header" id="history-title"><i class="fas fa-clock-rotate-left"></i> Practice history</div>
         {% if sessions %}
         <div class="table-wrapper">
             <table>
@@ -357,8 +388,8 @@
                     <td style="white-space:nowrap;">{{ s.completed_at.strftime('%m/%d %H:%M') if s.completed_at else '-' }}</td>
                     <td>
                         {% if s.mode == 'random' %}Random
-                        {% elif s.mode == 'pmbok7_exam' %}7th EditionExam
-                        {% elif s.mode == 'pmbok8_exam' %}8th EditionExam
+                        {% elif s.mode == 'pmbok7_exam' %}7th Edition Exam
+                        {% elif s.mode == 'pmbok8_exam' %}8th Edition Exam
                         {% elif s.mode == 'wrong_answers' %}Incorrect answers
                         {% elif s.mode == 'bookmark' %}Bookmarked
                         {% elif s.mode == 'slicer' %}Slicer
@@ -382,34 +413,21 @@
         <div class="empty-state"><p>No practice history yet.</p></div>
         {% endif %}
     </div>
-</div>
+</section>
 
-<div class="pc-only-notice">
-    <i class="fas fa-desktop"></i> Detailed statistics display better on a PC.
-</div>
+<details class="progress-account">
+    <summary>Account and access</summary>
+    <p>{{ current_user.email }}</p>
+    <p>{% if current_user.is_admin %}Unlimited{% elif validity_remaining is not none %}{{ validity_remaining }} days remaining{% else %}No expiry set{% endif %}</p>
+</details>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
-function switchStatusTab(tabName, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
-    btn.classList.add('active');
-}
-
-function toggleSection(id) {
-    const el = document.getElementById(id);
-    const icon = document.getElementById('icon_' + id);
-    if (!el) return;
-    const hidden = el.style.display === 'none';
-    el.style.display = hidden ? '' : 'none';
-    if (icon) icon.textContent = hidden ? '▼' : '▶';
-}
-
 // Trend Chart
 const dailyData = {{ daily_stats|tojson }};
-if (dailyData && dailyData.length > 0) {
+if (dailyData && dailyData.length > 0 && typeof Chart !== 'undefined') {
     new Chart(document.getElementById('trendChart'), {
         type: 'line',
         data: {
@@ -468,6 +486,7 @@ if (dailyData && dailyData.length > 0) {
             responsive: true, maintainAspectRatio: false,
             scales: {x: {min: 0, max: 100, ticks: {callback: v => v + '%'}}},
             plugins: {legend: {position: 'top'}, tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${ctx.parsed.x ?? 'No data'}${ctx.parsed.x!=null ? '%' : ''}`}}},
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -477,6 +496,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({[key]: [dom]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -576,6 +596,7 @@ if (dailyData && dailyData.length > 0) {
             responsive: true, maintainAspectRatio: false,
             scales: {r: {min: 0, max: 100, ticks: {stepSize: 25, callback: v => v+'%'}}},
             plugins: {legend: {position: 'top'}},
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -585,6 +606,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({[key]: [dom]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -612,12 +634,14 @@ if (dailyData && dailyData.length > 0) {
             responsive: true, maintainAspectRatio: false,
             scales: {r: {min: 0, max: 100, ticks: {stepSize: 25}}},
             plugins: {legend: {position: 'right', labels: {boxWidth: 12, font: {size: 11}}}},
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const m = merged[els[0].index];
                 document.getElementById('chart-filter-json').value = JSON.stringify({[m.key]: [m.name]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -638,6 +662,7 @@ if (dailyData && dailyData.length > 0) {
         options: {
             responsive: true, maintainAspectRatio: false,
             plugins: {legend: {position: 'right', labels: {boxWidth: 12, font: {size: 11}}}},
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -645,6 +670,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({methodology: [name]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -667,6 +693,7 @@ if (dailyData && dailyData.length > 0) {
             responsive: true, maintainAspectRatio: false,
             scales: {x: {min: 0, max: 100, ticks: {callback: v => v + '%'}}},
             plugins: {legend: {display: false}},
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -674,6 +701,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({pmbok8_focus_area: [name]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -720,6 +748,7 @@ if (dailyData && dailyData.length > 0) {
                 legend: {position: 'top', labels: {boxWidth: 14, font: {size: 11}}},
                 tooltip: {callbacks: {label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`}}
             },
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -727,6 +756,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({eco2021_domain: [name]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();
@@ -781,6 +811,7 @@ if (dailyData && dailyData.length > 0) {
                     }
                 }}
             },
+            {% if can_practice %}
             onClick: (evt, els) => {
                 if (!els || !els.length) return;
                 const i = els[0].index;
@@ -788,6 +819,7 @@ if (dailyData && dailyData.length > 0) {
                 document.getElementById('chart-filter-json').value = JSON.stringify({[d.key]: [d.name]});
                 document.getElementById('chart-quick-form').submit();
             }
+            {% endif %}
         }
     });
 })();

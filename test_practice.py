@@ -8,7 +8,7 @@ os.environ.update(DATABASE_URL='sqlite:///:memory:', SECRET_KEY='test-only',
                   ADMIN_EMAILS='', PMP_PAYMENT_WEBAPP='', PMP_PAYMENT_TOKEN='')
 with patch('threading.Thread.start'):
     import app as site
-from models import db, User, Question, QuizSession, QuizAnswer
+from models import db, User, Question, QuizSession, QuizAnswer, UserAnswerStat
 
 
 class PracticeTests(unittest.TestCase):
@@ -53,6 +53,46 @@ class PracticeTests(unittest.TestCase):
         self.assertEqual(QuizAnswer.query.count(), 3)
         self.assertIn('Resume', self.client.get('/dashboard').text)
         self.assertEqual(site._growth_stats()['practice']['answered_total'], 2)
+
+    def assert_progress_page(self, page):
+        self.assertNotIn('class="wx-card blog', page)
+        self.assertNotIn('class="tab-content"', page)
+        self.assertNotIn('switchStatusTab', page)
+        for key in ('trend', 'pmbok8', 'pmbok7'):
+            self.assertIn(f'href="#tab-{key}"', page)
+            self.assertIn(f'id="tab-{key}"', page)
+        dock = page.partition('class="pmp-dock"')[2].partition('</nav>')[0]
+        self.assertRegex(dock, r'<a href="/progress"[^>]*aria-current="page"')
+        for key in ('practice', 'review'):
+            self.assertIn(f'href="/#{key}"', dock)
+
+    def test_guest_progress_is_separate_from_the_blog(self):
+        home = self.client.get('/').text
+        self.assertIn('class="wx-card blog', home)
+        dock = home.partition('class="pmp-dock"')[2].partition('</nav>')[0]
+        self.assertIn('href="/progress"', dock)
+        self.assertEqual(self.client.get('/status').status_code, 302)
+        page = self.client.get('/progress').text
+        self.assertIn('Sample progress', page)
+        self.assertIn('73.4%', page)
+        self.assertNotIn('id="tab-history"', page)
+        self.assertNotIn('action="/quiz/begin"', page)
+        self.assertNotIn(self.user.email, page)
+        self.assert_progress_page(page)
+
+    def test_paid_progress_shows_personal_results(self):
+        self.user.is_premium = True
+        self.user.set_validity()
+        db.session.add(UserAnswerStat(user_id=self.user.id, question_no=1,
+                                      total_attempts=8, correct_attempts=7))
+        db.session.commit()
+        with self.client.session_transaction() as session:
+            session['_user_id'] = str(self.user.id)
+        for path in ('/progress', '/status'):
+            page = self.client.get(path, follow_redirects=True).text
+            self.assertIn('87.5%', page)
+            self.assertIn('id="tab-history"', page)
+            self.assert_progress_page(page)
 
     def test_guest(self):
         self.client.post('/free/start', data={'count': '2'})

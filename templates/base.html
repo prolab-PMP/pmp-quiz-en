@@ -53,6 +53,24 @@ body:not(.dark) .navbar .navbar-nav a:is(:hover,.active){background:#e8efea!impo
 body:not(.dark) .navbar :is(.dark-toggle,select){background:#f3f6f2!important;color:#2c4d47!important;border-color:#c7d5ce!important}
 body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 </style>
+    {% set on_progress = request.endpoint in ('my_status', 'progress') %}
+    {% if on_progress %}<meta name="robots" content="noindex">{% endif %}
+    {% if request.endpoint == 'index' or on_progress %}
+<style>
+html {scroll-padding-bottom:85px}
+.footer {padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
+.pmp-dock {display:flex;justify-content:center;gap:4px;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:80;border-radius:999px;background:#151717;color:white;padding:5px;box-shadow:0 5px 22px #0003;border:1px solid #323635;max-width:calc(100% - 20px)}
+.pmp-dock a {display:grid;place-items:center;min-height:44px;text-align:center;padding:0 clamp(12px,3.5vw,27px);color:white;border-radius:999px;line-height:1.2;font-family:inherit;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+.pmp-dock a[aria-current] {background:#f6f6ef;color:#202523}
+.pmp-dock a:focus-visible {outline:3px solid #d1974b;outline-offset:2px}
+@media print{.pmp-dock{display:none}}
+@media(max-width:640px){
+ .pmp-dock{display:grid;width:max-content;grid-template-columns:max-content minmax(0,1fr) max-content}
+ .pmp-dock a{min-width:0;white-space:normal;padding-inline:clamp(6px,2vw,12px)}
+}
+@media(max-width:520px){.pmp-dock a{font-size:13px}}
+</style>
+    {% endif %}
     {% block head %}{% endblock %}
     <!-- Dark mode flash prevention: applied before render -->
     <script>
@@ -80,7 +98,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
             <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}"><i class="fas fa-house"></i> Home</a></li>
             {% if current_user.is_authenticated %}
                 <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-pen-to-square"></i> Practice</a></li>
-                            <li><a href="{{ url_for('my_status') }}" class="{% if request.endpoint == 'my_status' %}active{% endif %}"><i class="fas fa-chart-line"></i> My Status</a></li>
+                            <li><a href="{{ url_for('progress') }}" class="{% if on_progress %}active{% endif %}"><i class="fas fa-chart-line"></i> Progress</a></li>
                 <li><a href="{{ url_for('bookmarks') }}" class="{% if request.endpoint == 'bookmarks' %}active{% endif %}"><i class="fas fa-bookmark"></i> Bookmarks</a></li>
                 {% if not current_user.is_admin and not current_user.is_paid_premium() %}
                 <li><a href="{{ url_for('upgrade') }}" class="{% if request.endpoint == 'upgrade' %}active{% endif %}" style="color:#f59e0b;font-weight:700;"><i class="fas fa-star"></i> Upgrade</a></li>
@@ -141,6 +159,32 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
         <button type="button" id="analytics-settings" style="color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px">{{ '방문 분석 설정' if current_lang == 'ko' else 'Analytics settings' }}</button>
         {% endif %}
     </footer>
+    {% if request.endpoint == 'index' or on_progress %}
+    {% set study_home = url_for('index') if on_progress else '' %}
+    <nav class="pmp-dock" aria-label="Study shortcuts">
+      <a href="{{ study_home }}#practice" data-section="practice">Practice</a>
+      <a href="{{ study_home }}#review" data-section="review">Review</a>
+      <a href="{{ url_for('progress') }}" data-section="progress"{% if on_progress %} aria-current="page"{% endif %}>Progress</a>
+    </nav>
+    {% endif %}
+    <script>
+    {% if request.endpoint == 'index' %}
+    function highlightSection() {
+        // Older bookmarks pointed at the preview partway down the home page.
+        if (location.hash === '#progress') {
+            location.replace({{ url_for('progress')|tojson }});
+            return;
+        }
+        const active = location.hash === '#review' ? 'review' : 'practice';
+        document.querySelectorAll('.pmp-dock a').forEach(function (link) {
+            if (link.dataset.section === active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
+    }
+    window.addEventListener('hashchange', highlightSection);
+    highlightSection();
+    {% endif %}
+    </script>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
     <script>
