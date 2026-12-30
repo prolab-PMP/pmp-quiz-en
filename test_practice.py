@@ -1,0 +1,81 @@
+"""Regression tests for guest/member practice, using a local in-memory DB."""
+from datetime import datetime, timedelta
+import os
+import unittest
+from unittest.mock import patch
+
+os.environ.update(DATABASE_URL='sqlite:///:memory:', SECRET_KEY='test-only',
+                  ADMIN_EMAILS='', PMP_PAYMENT_WEBAPP='', PMP_PAYMENT_TOKEN='')
+with patch('threading.Thread.start'):
+    import app as site
+from models import db, User, Question, QuizSession, QuizAnswer
+
+
+class PracticeTests(unittest.TestCase):
+    def setUp(self):
+        site.app.config.update(TESTING=True)
+        self.enterContext(patch.object(site, '_DB_INITIALIZED', True))
+        self.enterContext(site.app.app_context())
+        self.assertEqual(str(db.engine.url), 'sqlite:///:memory:')
+        db.create_all()
+        self.addCleanup(db.drop_all)
+        self.client = site.app.test_client()
+        self.user = User(email='learner@example.invalid')
+        db.session.add(self.user)
+        for no, answer in enumerate(('B', 'A,C', 'D'), 1):
+            db.session.add(Question(no=no, question=f'Example {no}', opt_a='One', opt_b='Two',
+                                    opt_c='Three', opt_d='Four', answer=answer))
+        db.session.commit()
+
+    def test_practice(self):
+        with self.client.session_transaction() as session:
+            session['_user_id'] = str(self.user.id)
+        with patch.object(site.random, 'shuffle', lambda items: items.sort(key=lambda q: q.no)):
+            first = self.client.post('/quiz/begin', data={'count': '3'}, follow_redirects=True)
+        self.assertEqual(first.text.count('class="choice-input" type="radio"'), 4)
+        self.assertIn('Resume', self.client.get('/dashboard').text)
+
+        def save(number, **data):
+            return self.client.post('/quiz/save_answer', follow_redirects=True,
+                                    data=dict(question_no=str(number), mcq='1', **data)).text
+
+        multi = save(1, selected='B', goto_num='2')
+        self.assertEqual(multi.count('class="choice-input" type="checkbox"'), 4)
+        self.assertIn('value="B" checked', save(2, selected=['A', 'C'], action='prev'))
+        final = save(1, goto_num='3')
+        self.assertEqual(final.count('value="grade"'), 1)
+        self.assertIn('66.7%', save(3, selected='D', action='grade'))
+        self.assertNotIn('Resume', self.client.get('/dashboard').text)
+        self.assertEqual(site._growth_stats()['practice']['answered_total'], 2)
+
+    def test_guest(self):
+        self.client.post('/free/start', data={'count': '2'})
+        self.client.post('/free/answer', data={'question_no': '1', 'selected': 'B'})
+        self.assertIn('Resume', self.client.get('/free').text)
+        result = self.client.post('/free/answer', data={'question_no': '2'}, follow_redirects=True)
+        self.assertIn('50.0%', result.text)
+        self.assertIn('Unanswered', result.text)
+        self.assertEqual(QuizSession.query.count(), 0)
+
+    def test_start_and_submission_windows(self):
+        admin = User(email='admin@example.invalid', is_admin=True)
+        db.session.add(admin)
+        db.session.flush()
+        now = datetime.utcnow()
+        for user, days, answers in ((admin, 1, ['A']), (self.user, 0, []),
+                                    (self.user, 2, ['', '{}']), (self.user, 10, ['B', 'A,C'])):
+            at = now - timedelta(days=days)
+            quiz = QuizSession(user_id=user.id, started_at=at, is_completed=bool(answers),
+                               completed_at=at if answers else None)
+            db.session.add(quiz)
+            db.session.flush()
+            for no, answer in enumerate(answers, 1):
+                db.session.add(QuizAnswer(session_id=quiz.id, question_no=no, user_answer=answer))
+        db.session.commit()
+        stats = site._practice_stats(now)
+        self.assertEqual(stats['starters_7d'], 1)
+        self.assertEqual(stats['solvers_7d'], 0)
+        self.assertEqual(stats['solvers_30d'], 1)
+        self.assertEqual(stats['submitted_30d'], 1)
+        self.assertEqual(stats['starts_total'], 3)
+        self.assertEqual(stats['answered_total'], 2)
