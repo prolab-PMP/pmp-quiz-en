@@ -1910,3 +1910,37 @@ body.dark .navbar-nav select {
     .hero-social a { width: 28px !important; height: 28px !important; font-size: 15px !important; }
     .hero h1 { padding-right: 52px; }
 }
+
+/* Quiz controls share the existing option cards and theme colours. */
+.quiz-tally { font-size:.86rem; color:var(--text-muted); }
+.choice-hint { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:36px; margin:0 0 6px; font-size:.88rem; font-weight:600; color:var(--text-muted); }
+.choice-hint .complete { color:var(--success); }
+#clearChoice { cursor:pointer; background:none; border:0; text-decoration:underline; text-underline-offset:3px; font:inherit; color:inherit; padding:8px; }
+.choice-input { position:absolute; width:1px; height:1px; opacity:0; }
+#quizForm .option-item:has(:checked) { background:var(--primary-soft); border-color:var(--primary); box-shadow:var(--ring); }
+#quizForm .choice-input:checked + .option-letter { color:#fff; background:var(--primary); border-color:var(--primary); }
+#quizForm .option-item:has(:focus-visible) { outline:3px solid var(--primary); outline-offset:3px; }
+#quizForm :is(.option-text,.original,.translation) { min-width:0; overflow-wrap:anywhere; }
+.quiz-jump { margin:-6px 0 12px; font-size:.88rem; font-weight:600; }
+.quiz-jump summary { cursor:pointer; color:var(--text-muted); padding:8px 0; width:fit-content; }
+.quiz-jump .question-nav { display:flex; max-height:215px; overflow-y:auto; gap:6px; padding:4px; }
+.quiz-jump .q-btn { min-width:42px; min-height:42px; font-size:.9rem; }
+.quiz-jump .q-btn.answered { text-decoration:underline; text-underline-offset:4px; }
+.quiz-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.quiz-actions .btn { min-height:44px; }
+.quiz-actions .btn:disabled { opacity:.52; cursor:default; }
+@media (max-width:480px) {
+    .login-container { margin:14px auto; padding:0; }
+    .login-card { padding:24px 16px; }
+    .login-card .form-control { font-size:16px !important; }
+    .hero .badges span { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+    .quiz-actions .btn { padding:8px 12px; flex:1; }
+    .quiz-actions .btn i { display:none; }
+}
+@media (max-width:355px) {
+    .quiz-actions { gap:5px; }
+    .quiz-actions .btn { padding:8px 6px; font-size:.84rem; }
+}
+.practice-shortcut.btn { min-height:44px; font-weight:700; }
+.hero .quick-practice .practice-shortcut { --primary:#fff; --primary-dark:#e0eee8; color:#204549; text-decoration:none; }
+.pmp-overview .hero .practice-shortcut { border-radius:999px; padding:10px 16px; font-size:14px; }
