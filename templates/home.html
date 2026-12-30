@@ -152,11 +152,7 @@ body:not(.dark) .wx-b.lock {opacity:1}
 body:not(.dark) .wx-card .sample {color:#42645b;background:#e0ebe4}
 .wx-spark polyline {stroke:#477f77}
 .wx-bar .track .fill {background:#a9cdbe}
-body:has(.pmp-dock) .footer {padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
-.pmp-dock {display:flex;justify-content:center;gap:4px;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:80;border-radius:999px;background:#151717;color:white;padding:5px;box-shadow:0 5px 22px #0003;border:1px solid #323635;max-width:calc(100% - 20px)}
-.pmp-dock a {display:grid;place-items:center;min-height:42px;padding:0 clamp(12px,3.5vw,27px);color:white;border-radius:999px;line-height:1.2;font-family:inherit;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
-.pmp-dock a[aria-current] {background:#f6f6ef;color:#202523}
-.pmp-dock a:focus-visible,.pmp-book:focus-visible,.pmp-peek:focus-visible {outline:3px solid #d1974b;outline-offset:2px}
+.pmp-book:focus-visible,.pmp-peek:focus-visible {outline:3px solid #d1974b;outline-offset:2px}
 @media(max-width:640px){
  .pmp-overview {grid-template-columns:minmax(0,1fr) minmax(98px,33%);gap:12px}
  .pmp-overview .hero {padding:12px 0 6px}
@@ -169,7 +165,6 @@ body:has(.pmp-dock) .footer {padding-bottom:calc(85px + env(safe-area-inset-bott
  .pmp-books {gap:12px}.pmp-book {max-width:none}.pmp-book span {font-size:clamp(13px,4.25vw,24px)}
 }
 @media(prefers-reduced-motion:reduce){.pmp-book {transition:none}}
-@media print{.pmp-dock{display:none}}
 .pmp-overview .hero h1{padding-right:0}
 .pmp-overview .hero h1:before{display:none}
 .pmp-peek .peek-title span{font-family:Arial,sans-serif}
@@ -195,8 +190,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 .pmp-review select{color:var(--text);background:var(--surface);border:1px solid var(--border-strong);padding:0 8px}
 .pmp-review button{cursor:pointer;border:0;color:white;background:#245a58;font-weight:650}
 .pmp-review button:focus-visible,.pmp-review a:focus-visible{outline:3px solid #bd8340;outline-offset:2px}
-.pmp-dock a{min-height:44px}
-@media(max-width:520px){.pmp-dock a{font-size:13px;padding-inline:clamp(7px,2.6vw,13px)}.pmp-review .review-sets{grid-template-columns:1fr}}
+@media(max-width:520px){.pmp-review .review-sets{grid-template-columns:1fr}}
 .pmp-widget {position:relative;min-width:0}
 .pmp-widget .pmp-peek {gap:6px;min-width:0;padding:clamp(11px,1.8vw,22px)}
 .pmp-widget .peek-title {padding-right:20px;line-height:1.3}
@@ -225,15 +219,12 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 .pmp-book .cover-mark {position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);width:19%;height:15%;object-fit:contain;opacity:.81;pointer-events:none}
 .word-group{display:inline-block;max-width:100%;word-break:normal;overflow-wrap:normal}
 .hero .hb-wrap .t,.pmp-review h4,.wx-card h3,.wx-b small,.wx-b b,.peek-title,.chart-label{text-wrap:balance;word-break:normal}
-.pmp-dock a{text-align:center}
 @media(max-width:640px){
  .pmp-overview .hero{display:contents}
  .pmp-overview .hero-intro{grid-column:1;grid-row:1;min-width:0}
  .pmp-overview .pmp-widget{grid-column:2;grid-row:1}
  .pmp-overview .hero .hb-wrap{grid-column:1/-1;grid-row:2;margin:0;align-items:stretch}
  .pmp-overview .hero .hb-wrap a{max-width:100%}
- .pmp-dock{display:grid;width:max-content;grid-template-columns:max-content minmax(0,1fr) max-content}
- .pmp-dock a{min-width:0;white-space:normal;padding-inline:clamp(6px,2vw,12px)}
  .wx-pdf{display:grid;gap:12px}
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -296,7 +287,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 
 {% with korean=false %}
 <div class="pmp-widget" data-pause="{{ '그래프 일시정지' if korean else 'Pause charts' }}" data-play="{{ '그래프 재생' if korean else 'Play charts' }}">
-  <a class="pmp-peek" href="#progress">
+  <a class="pmp-peek" href="{{ url_for('progress') }}">
     <span class="peek-title">{{ 'Sample progress' if status.sample else 'My progress' }}</span>
     <strong>{{ status.overall_accuracy }}%</strong>
     <small>Accuracy</small>
@@ -492,8 +483,8 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   </div>
 
   <!-- My status preview -->
-  <div class="wx-card status link" id="progress">
-    <a class="stretch" href="{{ url_for('my_status') if current_user.is_authenticated else url_for('signup') }}" aria-label="Go to my study status"></a>
+  <div class="wx-card status link">
+    <a class="stretch" href="{{ url_for('progress') }}" aria-label="Go to my study status"></a>
     <div class="hd">
       <div class="ic"><i class="fas fa-chart-line"></i></div>
       <div>
@@ -523,7 +514,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
       {% endfor %}
     </div>
     {% endif %}
-    <span class="go">{% if current_user.is_authenticated %}View my status{% else %}Sign up to track your own{% endif %} <i class="fas fa-arrow-right"></i></span>
+    <span class="go">{% if current_user.is_authenticated %}View my progress{% else %}View sample progress{% endif %} <i class="fas fa-arrow-right"></i></span>
   </div>
 
   <!-- Blog -->
@@ -595,17 +586,4 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
   update();
 })();
 </script>
-<nav class="pmp-dock" aria-label="Study shortcuts"><a href="#practice">Practice</a><a href="#review">Review</a><a href="#progress">Progress</a></nav>
-<script>(function(){
-  const dock=document.querySelector('.pmp-dock');
-  if(!dock) return;
-  const links=Array.from(dock.querySelectorAll('a'));
-  function select(hash){
-    const selected=links.find(link=>link.hash===hash)||links[0];
-    links.forEach(link=>{if(link===selected)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
-  }
-  select(location.hash);
-  window.addEventListener('hashchange',()=>select(location.hash));
-  dock.addEventListener('click',event=>{const link=event.target.closest('a');if(link)select(link.hash);});
-})();</script>
 {% endblock %}
