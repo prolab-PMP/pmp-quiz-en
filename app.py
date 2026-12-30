@@ -478,6 +478,7 @@ def signup():
 def logout():
     for key in ('quiz_questions', 'quiz_answers', 'quiz_current', 'quiz_session_id'):
         session.pop(key, None)
+    session.pop('last_quiz_result', None)
     logout_user()
     return redirect(url_for('login'))
 
@@ -1624,28 +1625,23 @@ def quiz_save_answer():
         goto = request.form.get('goto_num', 1, type=int) - 1
         session['quiz_current'] = max(0, min(goto, len(q_nos) - 1))
     elif action == 'grade':
-        return redirect(url_for('quiz_grade'))
+        return _submit_practice(quiz.id, q_nos, answers)
 
     return redirect(url_for('quiz_question'))
 
-@app.route('/quiz/grade')
-@login_required
-def quiz_grade():
-    quiz_session_id = session.get('quiz_session_id')
-    q_nos = session.get('quiz_questions', [])
-    user_answers = session.get('quiz_answers', {})
 
-    if not quiz_session_id or not q_nos:
-        return redirect(url_for('quiz_start'))
-
-    quiz_sess = _open_practice()
+def _submit_practice(quiz_session_id, q_nos, user_answers):
+    # Grade only a submitted form. Serialize double submits on this set.
+    quiz_sess = (QuizSession.query.filter_by(id=quiz_session_id, user_id=current_user.id,
+                                            is_completed=False)
+                 .with_for_update().one_or_none())
     if not quiz_sess:
         return redirect(url_for('quiz_start'))
 
     questions = Question.query.filter(Question.no.in_(q_nos)).all()
     q_map = {q.no: q for q in questions}
 
-    results = []
+    total = 0
     correct_count = 0
 
     for no in q_nos:
@@ -1659,15 +1655,11 @@ def quiz_grade():
         if q.is_dnd():
             is_correct = q.check_dnd_answer(user_ans_raw)
             user_ans_display = user_ans_raw
-            correct_display = q.answer
-            user_ans = []
-            correct_ans = []
         else:
             user_ans = sorted([a.strip() for a in user_ans_raw.split(',') if a.strip()])
             correct_ans = sorted(q.get_answer_list())
             is_correct = user_ans == correct_ans
             user_ans_display = ','.join(user_ans) if user_ans else ''
-            correct_display = q.answer
 
         if is_correct:
             correct_count += 1
@@ -1677,7 +1669,7 @@ def quiz_grade():
             session_id=quiz_session_id,
             question_no=no,
             user_answer=user_ans_display,
-            correct_answer=correct_display,
+            correct_answer=q.answer,
             is_correct=is_correct,
         )
         db.session.add(qa)
@@ -1728,19 +1720,9 @@ def quiz_grade():
             )
             db.session.add(gstat)
 
-        results.append({
-            'question': q,
-            'user_answer': user_ans,
-            'correct_answer': correct_ans,
-            'user_answer_display': user_ans_display,
-            'correct_answer_display': correct_display,
-            'is_dnd': q.is_dnd(),
-            'is_correct': is_correct,
-            'answered': bool(user_ans_raw),
-        })
+        total += 1
 
     # Update quiz session
-    total = len(results)
     accuracy = (correct_count / total * 100) if total > 0 else 0
     quiz_sess.correct_count = correct_count
     quiz_sess.accuracy = accuracy
@@ -1752,12 +1734,41 @@ def quiz_grade():
     for key in ['quiz_questions', 'quiz_answers', 'quiz_current', 'quiz_session_id']:
         session.pop(key, None)
 
-    return render_template('quiz_result.html',
-                         results=results,
-                         correct_count=correct_count,
-                         total=total,
-                         accuracy=accuracy,
-                         quiz_session=quiz_sess)
+    session['last_quiz_result'] = quiz_session_id
+    return redirect(url_for('quiz_grade'))
+
+
+@app.route('/quiz/grade')
+@login_required
+def quiz_grade():
+    """Read the last submitted set without grading again on refresh."""
+    sid = session.get('last_quiz_result')
+    if not sid or session.get('quiz_session_id') == sid:
+        return redirect(url_for('quiz_start'))
+    quiz = QuizSession.query.filter_by(id=sid, user_id=current_user.id, is_completed=True).first()
+    if not quiz:
+        return redirect(url_for('quiz_start'))
+
+    rows = (db.session.query(QuizAnswer, Question)
+            .join(Question, Question.no == QuizAnswer.question_no)
+            .filter(QuizAnswer.session_id == quiz.id)
+            .order_by(QuizAnswer.id).all())
+    results = []
+    for answer, q in rows:
+        raw = answer.user_answer or ''
+        key = answer.correct_answer or ''
+        results.append({
+            'question': q,
+            'user_answer': [] if q.is_dnd() else [v.strip() for v in raw.split(',') if v.strip()],
+            'correct_answer': [] if q.is_dnd() else [v.strip() for v in key.split(',') if v.strip()],
+            'user_answer_display': raw,
+            'correct_answer_display': key,
+            'is_dnd': q.is_dnd(),
+            'is_correct': answer.is_correct,
+            'answered': bool(raw),
+        })
+    return render_template('quiz_result.html', results=results, correct_count=quiz.correct_count,
+                           total=len(results), accuracy=quiz.accuracy, quiz_session=quiz)
 
 # ══════════════════════════════════════════════════════
 # MY STATUS

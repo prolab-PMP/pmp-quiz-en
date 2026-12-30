@@ -45,7 +45,13 @@ class PracticeTests(unittest.TestCase):
         final = save(1, goto_num='3')
         self.assertEqual(final.count('value="grade"'), 1)
         self.assertIn('66.7%', save(3, selected='D', action='grade'))
+        self.assertIn('66.7%', self.client.get('/quiz/grade').text)
+        self.assertEqual(QuizAnswer.query.count(), 3)
         self.assertNotIn('Resume', self.client.get('/dashboard').text)
+        self.client.post('/quiz/begin', data={'count': '3'})
+        self.assertIn('66.7%', self.client.get('/quiz/grade').text)
+        self.assertEqual(QuizAnswer.query.count(), 3)
+        self.assertIn('Resume', self.client.get('/dashboard').text)
         self.assertEqual(site._growth_stats()['practice']['answered_total'], 2)
 
     def test_guest(self):
