@@ -270,7 +270,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
             <span><em class="hb-d">Total </em>{{ "{:,}".format(total_questions) }}<em class="hb-d"> questions</em><em class="hb-m"> Qs</em></span>
             <span><em class="hb-d">Updated for the </em>2026 exam</span>
             {% if current_user.is_authenticated %}
-            <span>{{ current_user.email.split('@')[0] }}</span>
+            {% include '_practice_shortcut.html' %}
             {% else %}
             {% set practice_label = {
                 'en': ('Try {} PMP questions', 'without signing up'),
@@ -297,7 +297,7 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
 {% with korean=false %}
 <div class="pmp-widget" data-pause="{{ '그래프 일시정지' if korean else 'Pause charts' }}" data-play="{{ '그래프 재생' if korean else 'Play charts' }}">
   <a class="pmp-peek" href="#progress">
-    <span class="peek-title">{{ '학습현황' if korean else 'Study progress' }}</span>
+    <span class="peek-title">{{ 'Sample progress' if status.sample else 'My progress' }}</span>
     <strong>{{ status.overall_accuracy }}%</strong>
     <small>Accuracy</small>
     <span class="pmp-frames">
@@ -497,8 +497,8 @@ body:not(.dark) .navbar .dark-toggle i{color:#476b61!important}
     <div class="hd">
       <div class="ic"><i class="fas fa-chart-line"></i></div>
       <div>
-        <h3>{{ 'Study progress' if status.sample else 'My Study Status' }}</h3>
-        <p class="tagline">{% if status.sample %}What your dashboard looks like after a few sessions{% else %}Your accuracy, trend, and weak areas{% endif %}</p>
+        <h3>{{ 'Sample progress' if status.sample else 'My progress' }}</h3>
+        <p class="tagline">{% if status.sample %}Example data · See how scores change over time{% else %}Your accuracy, trend, and weak areas{% endif %}</p>
       </div>
     </div>
     <div class="wx-kpis">

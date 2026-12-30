@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}PMP Quiz - Log in{% endblock %}
 
-{% block extra_head %}<style>/* standalone-login: Hide nav/footer on login/signup pages for a clean look */.navbar, footer, .footer, body > footer { display: none !important; }body { background: var(--bg, #f5f7fb); }.login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }.login-card { width: 100%; max-width: 440px; background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); padding: 40px 32px; text-align: center; }</style>{% endblock %}
 {% block content %}
 <div class="login-container">
     <div class="login-card">
@@ -11,14 +10,14 @@
 
         <form method="POST" action="{{ url_for('login') }}" id="loginForm">
             <div class="form-group">
-                <input type="email" name="email" class="form-control"
+                <input type="email" name="email" aria-label="Email address" autocomplete="username" autocapitalize="none" class="form-control"
                        placeholder="Email address" required autofocus
                        value="{{ email or '' }}"
                        style="text-align:center;font-size:1.05rem;">
             </div>
             <div class="form-group">
-                <input type="password" name="password" class="form-control"
-                       placeholder="Password (4+ chars)" required minlength="4"
+                <input type="password" name="password" aria-label="Password" autocomplete="current-password" class="form-control"
+                       placeholder="Password" required minlength="4"
                        style="text-align:center;font-size:1.05rem;">
             </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg">

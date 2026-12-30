@@ -45,6 +45,12 @@
             <i class="fas fa-info-circle"></i> Free trial is offered <strong>once only</strong>.
         </p>
 
+        {% if session.get('free_questions') and session.get('free_current',0) < session.free_questions|length %}
+        <a href="{{ url_for('free_quiz') }}" class="btn btn-primary btn-block practice-shortcut">
+            Resume · Question {{ session.get('free_current', 0) + 1 }} of {{ session.free_questions|length }}
+        </a>
+        <p style="margin:10px 0 20px;color:var(--text-muted);font-size:.9rem;">Starting a new set will clear these answers.</p>
+        {% endif %}
         <form method="POST" action="{{ url_for('free_start') }}">
             <div class="form-group">
                 <label class="form-label" for="practice-count">Number of questions</label>

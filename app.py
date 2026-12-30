@@ -249,6 +249,11 @@ def _ensure_db_initialized():
     _initialize_db_once()
 
 
+@app.route('/favicon.ico')
+def favicon():
+    return app.send_static_file('img/cap.svg')
+
+
 @app.route('/healthz')
 def healthz():
     """Railway healthcheck — must respond instantly without touching DB."""
@@ -333,6 +338,7 @@ def index():
     status['spark'] = ' '.join(pts)
 
     return render_template('home.html',
+                           open_practice=_open_practice(),
                            total_questions=total_questions,
                            total_sessions=total_sessions,
                            avg_accuracy=avg_accuracy,
@@ -384,7 +390,7 @@ def login():
         login_user(user, remember=True)
         return redirect(url_for('dashboard'))
 
-    return render_template('login.html')
+    return render_template('login.html', email=request.args.get('email', ''))
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
@@ -470,6 +476,9 @@ def signup():
 @app.route('/logout')
 @login_required
 def logout():
+    for key in ('quiz_questions', 'quiz_answers', 'quiz_current', 'quiz_session_id'):
+        session.pop(key, None)
+    session.pop('last_quiz_result', None)
     logout_user()
     return redirect(url_for('login'))
 
@@ -1215,8 +1224,10 @@ def payment_cancel():
     flash('Payment was canceled. You can try again anytime.', 'info')
     return redirect(url_for('upgrade') if _paypal_configured() else url_for('dashboard'))
 
-@app.route('/free/start', methods=['POST'])
+@app.route('/free/start', methods=['GET', 'POST'])
 def free_start():
+    if request.method == 'GET':
+        return redirect(url_for('free_mode'))
     # already Free trial을 Completed한 경우 Upgrade 페이지로 이동
     if session.get('free_used', False):
         return redirect(url_for('free_upgrade'))
@@ -1253,11 +1264,17 @@ def free_quiz():
 @app.route('/free/answer', methods=['POST'])
 def free_answer():
     q_no = request.form.get('question_no')
+    q_nos = session.get('free_questions', [])
+    current = session.get('free_current', 0)
+    if not 0 <= current < len(q_nos) or q_no != str(q_nos[current]):
+        return redirect(url_for('free_quiz'))
     selected = request.form.getlist('selected')
     answers = session.get('free_answers', {})
-    if q_no:
-        answers[str(q_no)] = ','.join(selected)
-        session['free_answers'] = answers
+    if selected:
+        answers[q_no] = ','.join(selected)
+    else:
+        answers.pop(q_no, None)
+    session['free_answers'] = answers
 
     action = request.form.get('action', 'next')
     if action == 'prev':
@@ -1265,7 +1282,7 @@ def free_answer():
     elif action == 'next':
         session['free_current'] = session.get('free_current', 0) + 1
     elif action == 'goto':
-        goto = int(request.form.get('goto_num', 0)) - 1
+        goto = request.form.get('goto_num', 1, type=int) - 1
         session['free_current'] = max(0, min(goto, len(session.get('free_questions', [])) - 1))
 
     return redirect(url_for('free_quiz'))
@@ -1332,6 +1349,17 @@ def free_result():
 # DASHBOARD
 # ══════════════════════════════════════════════════════
 
+def _open_practice():
+    # In-progress answers live in this browser session until grading.
+    sid = session.get('quiz_session_id')
+    if not sid or not session.get('quiz_questions') or not current_user.is_authenticated:
+        return None
+    quiz = db.session.get(QuizSession, sid)
+    if quiz and quiz.user_id == current_user.id and not quiz.is_completed:
+        return quiz
+    return None
+
+
 @app.route('/dashboard')
 def dashboard():
     if not current_user.is_authenticated:
@@ -1364,6 +1392,7 @@ def dashboard():
 
     return render_template('dashboard.html',
                          recent=recent,
+                         open_practice=_open_practice(),
                          total_sessions=total_sessions,
                          avg_accuracy=avg_accuracy,
                          wrong_count=wrong_count,
@@ -1535,7 +1564,7 @@ def quiz_begin():
 @login_required
 def quiz_question():
     q_nos = session.get('quiz_questions', [])
-    if not q_nos:
+    if not _open_practice():
         return redirect(url_for('quiz_start'))
 
     current = session.get('quiz_current', 0)
@@ -1549,16 +1578,10 @@ def quiz_question():
     is_bookmarked = bool(Bookmark.query.filter_by(
         user_id=current_user.id, question_no=q_nos[current]).first())
 
-    # Multi-select detection: N개 선택 필요한 문제
-    expected_count = 1
-    if question and question.answer:
-        expected_count = len([a for a in question.answer.split(',') if a.strip()])
-
     return render_template('quiz_question.html',
                          question=question,
                          current=current + 1,
                          total=len(q_nos),
-                         expected_count=expected_count,
                          saved_answer=saved_answer.split(',') if saved_answer else [],
                          saved_answer_raw=saved_answer,  # D&D: JSON string
                          all_answers=session.get('quiz_answers', {}),
@@ -1568,50 +1591,57 @@ def quiz_question():
 @app.route('/quiz/save_answer', methods=['POST'])
 @login_required
 def quiz_save_answer():
+    quiz = _open_practice()
+    if not quiz:
+        return redirect(url_for('quiz_start'))
     q_no = request.form.get('question_no')
+    q_nos = session['quiz_questions']
+    # Ignore stale tabs and double clicks after moving to another question.
+    posted_id = request.form.get('quiz_session_id')
+    if ((posted_id and posted_id != str(quiz.id)) or
+            q_no != str(q_nos[session.get('quiz_current', 0)])):
+        flash('Your practice set has changed. Please check the current question.', 'info')
+        return redirect(url_for('quiz_question'))
     # D&D answers arrive as a JSON string via hidden input name="dnd_answer"
     dnd_ans = request.form.get('dnd_answer')
     selected = request.form.getlist('selected')
     answers = session.get('quiz_answers', {})
-    if dnd_ans:
+    if dnd_ans and dnd_ans not in ('{}', '[]'):
         answers[q_no] = dnd_ans
     elif selected:
         answers[q_no] = ','.join(selected)
+    elif request.form.get('mcq') == '1' or dnd_ans in ('{}', '[]'):
+        # A deliberate clear. Old number-only navigation forms omit the marker.
+        answers.pop(q_no, None)
     session['quiz_answers'] = answers
 
-    action = request.form.get('action', 'next')
-    q_nos = session.get('quiz_questions', [])
+    action = request.form.get('action') or ('goto' if 'goto_num' in request.form else 'next')
 
     if action == 'prev':
         session['quiz_current'] = max(0, session.get('quiz_current', 0) - 1)
     elif action == 'next':
         session['quiz_current'] = min(len(q_nos) - 1, session.get('quiz_current', 0) + 1)
     elif action == 'goto':
-        goto = int(request.form.get('goto_num', 1)) - 1
+        goto = request.form.get('goto_num', 1, type=int) - 1
         session['quiz_current'] = max(0, min(goto, len(q_nos) - 1))
     elif action == 'grade':
-        return redirect(url_for('quiz_grade'))
+        return _submit_practice(quiz.id, q_nos, answers)
 
     return redirect(url_for('quiz_question'))
 
-@app.route('/quiz/grade')
-@login_required
-def quiz_grade():
-    quiz_session_id = session.get('quiz_session_id')
-    q_nos = session.get('quiz_questions', [])
-    user_answers = session.get('quiz_answers', {})
 
-    if not quiz_session_id or not q_nos:
-        return redirect(url_for('quiz_start'))
-
-    quiz_sess = db.session.get(QuizSession, quiz_session_id)
+def _submit_practice(quiz_session_id, q_nos, user_answers):
+    # Grade only a submitted form. Serialize double submits on this set.
+    quiz_sess = (QuizSession.query.filter_by(id=quiz_session_id, user_id=current_user.id,
+                                            is_completed=False)
+                 .with_for_update().one_or_none())
     if not quiz_sess:
         return redirect(url_for('quiz_start'))
 
     questions = Question.query.filter(Question.no.in_(q_nos)).all()
     q_map = {q.no: q for q in questions}
 
-    results = []
+    total = 0
     correct_count = 0
 
     for no in q_nos:
@@ -1625,15 +1655,11 @@ def quiz_grade():
         if q.is_dnd():
             is_correct = q.check_dnd_answer(user_ans_raw)
             user_ans_display = user_ans_raw
-            correct_display = q.answer
-            user_ans = []
-            correct_ans = []
         else:
             user_ans = sorted([a.strip() for a in user_ans_raw.split(',') if a.strip()])
             correct_ans = sorted(q.get_answer_list())
             is_correct = user_ans == correct_ans
             user_ans_display = ','.join(user_ans) if user_ans else ''
-            correct_display = q.answer
 
         if is_correct:
             correct_count += 1
@@ -1643,7 +1669,7 @@ def quiz_grade():
             session_id=quiz_session_id,
             question_no=no,
             user_answer=user_ans_display,
-            correct_answer=correct_display,
+            correct_answer=q.answer,
             is_correct=is_correct,
         )
         db.session.add(qa)
@@ -1694,19 +1720,9 @@ def quiz_grade():
             )
             db.session.add(gstat)
 
-        results.append({
-            'question': q,
-            'user_answer': user_ans,
-            'correct_answer': correct_ans,
-            'user_answer_display': user_ans_display,
-            'correct_answer_display': correct_display,
-            'is_dnd': q.is_dnd(),
-            'is_correct': is_correct,
-            'answered': bool(user_ans_raw),
-        })
+        total += 1
 
     # Update quiz session
-    total = len(results)
     accuracy = (correct_count / total * 100) if total > 0 else 0
     quiz_sess.correct_count = correct_count
     quiz_sess.accuracy = accuracy
@@ -1718,12 +1734,41 @@ def quiz_grade():
     for key in ['quiz_questions', 'quiz_answers', 'quiz_current', 'quiz_session_id']:
         session.pop(key, None)
 
-    return render_template('quiz_result.html',
-                         results=results,
-                         correct_count=correct_count,
-                         total=total,
-                         accuracy=accuracy,
-                         quiz_session=quiz_sess)
+    session['last_quiz_result'] = quiz_session_id
+    return redirect(url_for('quiz_grade'))
+
+
+@app.route('/quiz/grade')
+@login_required
+def quiz_grade():
+    """Read the last submitted set without grading again on refresh."""
+    sid = session.get('last_quiz_result')
+    if not sid or session.get('quiz_session_id') == sid:
+        return redirect(url_for('quiz_start'))
+    quiz = QuizSession.query.filter_by(id=sid, user_id=current_user.id, is_completed=True).first()
+    if not quiz:
+        return redirect(url_for('quiz_start'))
+
+    rows = (db.session.query(QuizAnswer, Question)
+            .join(Question, Question.no == QuizAnswer.question_no)
+            .filter(QuizAnswer.session_id == quiz.id)
+            .order_by(QuizAnswer.id).all())
+    results = []
+    for answer, q in rows:
+        raw = answer.user_answer or ''
+        key = answer.correct_answer or ''
+        results.append({
+            'question': q,
+            'user_answer': [] if q.is_dnd() else [v.strip() for v in raw.split(',') if v.strip()],
+            'correct_answer': [] if q.is_dnd() else [v.strip() for v in key.split(',') if v.strip()],
+            'user_answer_display': raw,
+            'correct_answer_display': key,
+            'is_dnd': q.is_dnd(),
+            'is_correct': answer.is_correct,
+            'answered': bool(raw),
+        })
+    return render_template('quiz_result.html', results=results, correct_count=quiz.correct_count,
+                           total=len(results), accuracy=quiz.accuracy, quiz_session=quiz)
 
 # ══════════════════════════════════════════════════════
 # MY STATUS
@@ -3163,6 +3208,9 @@ def blog_index():
 def blog_post(slug):
     _blog_refresh_if_stale()
     entry = _BLOG_CACHE.get(slug)
+    if (not entry and slug == 'pmp-business-environment-domain-guide'
+            and 'pmp-business-environment-domain-2026' in _BLOG_CACHE):
+        return redirect(url_for('blog_post', slug='pmp-business-environment-domain-2026'), code=301)
     if not entry:
         abort(404)
     related = [p for p in _BLOG_INDEX_CACHE if p['slug'] != slug][:3]
@@ -3701,6 +3749,35 @@ def pricing():
 #      needing DB credentials or an authenticated HTTP request.
 # ══════════════════════════════════════════════════════
 
+def _practice_stats(now):
+    """Member starts and submitted, nonblank answers. No per-user data leaves this query."""
+    # Grading writes one row per question, even when skipped. Group by
+    # session and question so a repeated submit cannot inflate the count.
+    answers = (db.session.query(QuizAnswer.session_id.label('sid'),
+                                func.count(func.distinct(QuizAnswer.question_no)).label('n'))
+               .filter(QuizAnswer.user_answer.isnot(None),
+                       func.trim(QuizAnswer.user_answer).notin_(('', '{}', '[]', 'null')))
+               .group_by(QuizAnswer.session_id).subquery())
+    q = QuizSession
+    graded = and_(q.is_completed.is_(True), answers.c.n > 0)
+    fields = []
+    for label, days in [('7d', 7), ('30d', 30), ('total', None)]:
+        started = q.started_at >= now - timedelta(days=days) if days else True
+        submitted = and_(graded, q.completed_at >= now - timedelta(days=days)) if days else graded
+        fields.extend([
+            func.count(func.distinct(q.user_id)).filter(started).label('starters_' + label),
+            func.count(q.id).filter(started).label('starts_' + label),
+            func.count(func.distinct(q.user_id)).filter(submitted).label('solvers_' + label),
+            func.count(q.id).filter(submitted).label('submitted_' + label),
+            func.coalesce(func.sum(answers.c.n).filter(submitted), 0).label('answered_' + label),
+        ])
+    result = (db.session.query(*fields).select_from(q)
+              .join(User, User.id == q.user_id)
+              .outerjoin(answers, answers.c.sid == q.id)
+              .filter(User.is_admin.isnot(True)).one())
+    return {key: int(value) for key, value in result._mapping.items()}
+
+
 def _growth_stats():
     """Funnel counters. Admins are excluded from every user metric."""
     now = datetime.utcnow()
@@ -3735,6 +3812,8 @@ def _growth_stats():
         'active_7d': sum(1 for u in users if u.last_login and u.last_login >= since(7)),
         'quiz_sessions_7d': QuizSession.query.filter(QuizSession.started_at >= since(7)).count(),
         'quiz_sessions_total': QuizSession.query.count(),
+        'practice': _practice_stats(now),
+        'pending_question_reports': QuestionReport.query.filter_by(status='pending').count(),
         # lead magnet
         'pdf_sent': sum(1 for u in users if u.free_pdf_sent_at),
         'pdf_downloaded': sum(1 for u in users if u.free_pdf_downloaded_at),

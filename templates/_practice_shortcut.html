@@ -1,0 +1,14 @@
+{% if open_practice %}
+    <a href="{{ url_for('quiz_question') }}" class="btn btn-primary practice-shortcut">
+        <i class="fas fa-play" aria-hidden="true"></i>
+        Resume · Question {{ session.get('quiz_current', 0) + 1 }} of {{ open_practice.total_questions }}
+    </a>
+{% else %}
+    <form method="post" action="{{ url_for('quiz_begin') }}" style="margin:0;">
+        <input type="hidden" name="mode" value="random">
+        <input type="hidden" name="count" value="5">
+        <button type="submit" class="btn btn-primary practice-shortcut">
+            <i class="fas fa-play" aria-hidden="true"></i> Start 5 questions
+        </button>
+    </form>
+{% endif %}

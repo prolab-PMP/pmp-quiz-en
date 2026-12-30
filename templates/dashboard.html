@@ -23,13 +23,13 @@
         </a>
     </div>
     <h1>PMP Exam Practice</h1>
-    <p>Full coverage of PMBOK 8 &amp; 7 + Agile/Hybrid 25%+. Study {{ "{:,}".format(total_questions) }} questions by category, difficulty, and mode. Your progress auto-saves, and you can review wrong-answer notes and performance analytics anytime.</p>
+    <p>Full coverage of PMBOK 8 &amp; 7 + Agile/Hybrid 25%+. Study {{ "{:,}".format(total_questions) }} questions by category, difficulty, and mode. Submit a set to save your score and review your answers.</p>
     <div class="badges">
         <span>Total {{ "{:,}".format(total_questions) }} questions</span>
         {% if current_user.is_authenticated %}
         <span>{{ total_sessions }} attempts</span>
         <span>Avg {{ "%.1f"|format(avg_accuracy) }}%</span>
-        <span>{{ current_user.email }}{% if current_user.is_admin %} - Admin{% endif %}{% if current_user.is_premium %} - Premium{% endif %}</span>
+        <span>{{ current_user.email }}{% if current_user.is_admin %} - Admin{% endif %}</span>
         <a href="{{ url_for('download_free_pdf') }}"
            style="display:inline-flex;align-items:center;gap:5px;background:var(--pmi-gold,#F79319);color:#0B3D91;font-weight:800;text-decoration:none;border-radius:999px;padding:3px 12px;font-size:inherit;">
             <i class="fas fa-file-pdf"></i> Get free 150-question PDF
@@ -39,7 +39,12 @@
         <span>No account required to start</span>
         {% endif %}
     </div>
-    {% if not current_user.is_authenticated %}
+    {% if current_user.is_authenticated %}
+    <div class="quick-practice">
+        {% include '_practice_shortcut.html' %}
+        {% if open_practice %}<small>Starting a new set replaces this one on this browser.</small>{% endif %}
+    </div>
+    {% else %}
     <form method="post" action="{{ url_for('free_start') }}" class="quick-practice">
       <input type="hidden" name="count" value="{{ config.FREE_QUICK_COUNT }}">
       <button class="btn btn-primary" type="submit">Start {{ config.FREE_QUICK_COUNT }} free questions</button>
@@ -160,7 +165,7 @@
 
 {% if current_user.is_authenticated %}
 <div class="section-title"><span class="tag" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:0">Random practice</span> Start instantly with random questions</div>
-<p style="color:var(--text-muted);font-size:0.85rem;margin:-8px 0 14px">Free-tier users can use this mode too</p>
+<p style="color:var(--text-muted);font-size:0.85rem;margin:-8px 0 14px">Pick a set size. You can review the explanations after submitting.</p>
 <div class="random-quick-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px;">
 
   <form method="POST" action="{{ url_for('quiz_begin') if current_user.is_authenticated else url_for('free_start') }}" style="margin:0;">

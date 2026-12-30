@@ -1,0 +1,55 @@
+<script>
+(() => {
+    const form = document.getElementById('quizForm');
+    const choices = Array.from(form.querySelectorAll('.choice-input'));
+    const hint = document.getElementById('choiceHint');
+    const clear = document.getElementById('clearChoice');
+    const answered = document.getElementById('answeredCount');
+    const limit = hint ? Number(hint.dataset.limit) : 0;
+    const dnd = document.getElementById('dnd-answer');
+
+    function refresh() {
+        const count = choices.filter(c => c.checked).length;
+        const hasAnswer = dnd ? !['', '{}', '[]'].includes(dnd.value) : count > 0;
+        if (hint) {
+            clear.hidden = !count;
+            if (limit > 1) {
+                hint.textContent = 'Choose ' + limit + ' answers · ' + count + ' selected';
+                hint.classList.toggle('complete', count === limit);
+            }
+        }
+        const total = Number(answered.dataset.other) + Number(hasAnswer);
+        answered.textContent = total;
+        return total;
+    }
+    if (hint) {
+        form.addEventListener('change', event => {
+            if (!choices.includes(event.target)) return;
+            if (event.target.checked && choices.filter(c => c.checked).length > limit) {
+                event.target.checked = false;
+                hint.textContent = 'Only ' + limit + ' answers. Deselect one to change it.';
+                hint.classList.remove('complete');
+                return;
+            }
+            refresh();
+        });
+        clear.addEventListener('click', () => {
+            choices.forEach(c => { c.checked = false; });
+            refresh();
+            choices[0]?.focus({preventScroll: true});
+        });
+    }
+    if (dnd) dnd.addEventListener('change', refresh);
+    form.addEventListener('submit', event => {
+        if (!event.submitter?.hasAttribute('data-finish')) return;
+        const remaining = Number(answered.dataset.total) - refresh();
+        let message = 'Submit for grading?';
+        if (remaining) {
+            message = remaining + (remaining === 1 ? ' unanswered question counts' : ' unanswered questions count') + ' as incorrect. Submit anyway?';
+        }
+        if (!window.confirm(message)) event.preventDefault();
+    });
+    window.addEventListener('pageshow', refresh);
+    refresh();
+})();
+</script>
