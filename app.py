@@ -1901,6 +1901,17 @@ def _cat_stats(col, uid, filter_key=None):
         })
     return result
 
+@app.route('/progress')
+def progress():
+    # Keep the account and plan checks in /status. Guests only see example data.
+    if current_user.is_authenticated:
+        return my_status()
+    sample = _sample_my_status_data()
+    return render_template('my_status.html', sample_mode=True, is_free_preview=True,
+                           sessions=[], grass_days=90, validity_remaining=None,
+                           **sample)
+
+
 @app.route('/status')
 @login_required
 def my_status():
@@ -2008,7 +2019,7 @@ def my_status():
                            weak_domains=weak_domains,
                            sessions_count=sessions_count,
                            sample_mode=sample_mode,
-                           is_free_preview=is_free_preview)
+                           is_free_preview=is_free_preview), 200, {'Cache-Control': 'private, no-store'}
 
 # ══════════════════════════════════════════════════════
 # API ENDPOINTS
