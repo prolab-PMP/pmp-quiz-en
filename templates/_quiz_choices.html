@@ -1,0 +1,32 @@
+{# Shared native controls keep answer changes and keyboard use consistent. #}
+{% set limit = question.get_answer_count() %}
+<input type="hidden" name="mcq" value="1">
+<div class="choice-hint">
+    <span id="choiceHint" aria-live="polite" data-limit="{{ limit }}">
+        {% if limit > 1 %}Choose {{ limit }} answers{% else %}Choose one answer{% endif %}
+    </span>
+    <button type="button" id="clearChoice" hidden>Clear</button>
+</div>
+<ul class="option-list" aria-labelledby="choiceHint">
+    {% for letter in 'ABCDE' %}
+    {% set text = question|attr('opt_' ~ letter|lower) %}
+    {% if text %}
+    {% set text_tr = question.opt_for(letter|lower, _lang_for_q) %}
+    <li>
+        <label class="option-item">
+            <input class="choice-input" type="{{ 'checkbox' if limit > 1 else 'radio' }}"
+                   name="selected" value="{{ letter }}"{% if letter in saved %} checked{% endif %}>
+            <span class="option-letter">{{ letter }}</span>
+            <span class="option-text">
+                <span class="translation-wrapper">
+                    <span class="original">{{ text }}</span>
+                    {% if text_tr and text_tr != text %}
+                    <span class="translation opt-translation">{{ text_tr }}</span>
+                    {% endif %}
+                </span>
+            </span>
+        </label>
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>

@@ -48,25 +48,27 @@
   </div>
 </div>
 
-<h3 style="margin:26px 0 10px;font-size:16px;color:#374151;">Engagement</h3>
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-value">{{ s.active_7d }}</div>
-    <div class="stat-label">Logged in (7 days)</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{ s.quiz_sessions_7d }}</div>
-    <div class="stat-label">Quiz sessions (7 days)</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{ s.quiz_sessions_total }}</div>
-    <div class="stat-label">Quiz sessions (all time)</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{ s.questions }}</div>
-    <div class="stat-label">Questions in bank</div>
-  </div>
+<h3 style="margin:26px 0 10px;font-size:16px;">Member practice</h3>
+<p style="font-size:.9rem;color:var(--text-muted);margin-bottom:12px;">
+  {{ s.active_7d }} logged in over the last 7 days · {{ "{:,}".format(s.questions) }} questions in the bank ·
+  <a href="{{ url_for('admin_reports') }}">{{ s.pending_question_reports }} pending question reports</a>
+</p>
+<div style="overflow-x:auto">
+<table style="width:100%;text-align:right;white-space:nowrap;" aria-label="Member practice">
+    <thead><tr><th style="text-align:left;">Activity</th><th>7 days</th><th>30 days</th><th>All time</th></tr></thead>
+    <tbody>
+    {% for key, label in [('starters', 'Members who started'), ('solvers', 'Members who submitted answers'),
+                          ('starts', 'Sets started'), ('submitted', 'Sets submitted'), ('answered', 'Questions answered')] %}
+        <tr><th scope="row" style="text-align:left;padding:8px 0;">{{ label }}</th>
+        {% for period in ['7d','30d','total'] %}<td>{{ s.practice[key ~ '_' ~ period] }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+</table>
 </div>
+<p style="color:var(--text-muted);font-size:.85rem;line-height:1.6;margin-top:12px;">
+  Starts use the start date. Submissions use the grading date and require at least one answer.
+  Blank answers, guest practice and admin accounts are excluded. Repeated questions in different sets count separately.
+</p>
 
 <h3 style="margin:26px 0 10px;font-size:16px;color:#374151;">Lead magnet (150-question PDF)</h3>
 <div class="stats-grid">

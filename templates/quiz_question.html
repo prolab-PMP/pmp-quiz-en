@@ -5,30 +5,32 @@
 <!-- Progress -->
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <span style="font-weight:600;">Question {{ current }} / {{ total }}</span>
-    <span style="color:var(--text-muted);font-size:0.85rem;">
-        Answered: {{ all_answers|length }} / {{ total }}
-    </span>
+    {% set others = all_answers.values()|select|list|length - (1 if all_answers.get(question.no|string) else 0) %}
+    <span class="quiz-tally">Answered <span id="answeredCount" data-other="{{ others }}" data-total="{{ total }}">{{ all_answers.values()|select|list|length }}</span> / {{ total }}</span>
 </div>
 <div class="progress-bar-wrapper">
     <div class="progress-bar" style="width:{{ (current / total * 100)|round }}%"></div>
 </div>
 
-<!-- Question Number Navigation -->
-<div class="question-nav" id="questionNav">
-    {% for i in range(q_nos|length) %}
-    <form method="POST" action="{{ url_for('quiz_save_answer') }}" style="display:inline;">
-        <input type="hidden" name="question_no" value="{{ question.no }}">
-        <input type="hidden" name="action" value="goto">
-        <input type="hidden" name="goto_num" value="{{ i + 1 }}">
-        <button type="submit" class="q-btn {% if i == current - 1 %}current{% elif all_answers.get(q_nos[i]|string) %}answered{% endif %}">
-            {{ i + 1 }}
-        </button>
-    </form>
-    {% endfor %}
-</div>
-
 <form method="POST" action="{{ url_for('quiz_save_answer') }}" id="quizForm">
     <input type="hidden" name="question_no" value="{{ question.no }}">
+    <input type="hidden" name="quiz_session_id" value="{{ session.quiz_session_id }}">
+    {% if total > 1 %}
+    <details class="quiz-jump">
+        <summary>Go to question</summary>
+        <div class="question-nav" id="questionNav">
+            {% for no in q_nos %}
+            {% set done = all_answers.get(no|string) %}
+            <button type="submit" name="goto_num" value="{{ loop.index }}"
+                    class="q-btn{% if loop.index == current %} current{% elif done %} answered{% endif %}"
+                    {% if loop.index == current %}aria-current="step"{% endif %}
+                    aria-label="Question {{ loop.index }}, {{ 'answered' if done else 'unanswered' }}">
+                {{ loop.index }}
+            </button>
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
 
     <div class="card">
         <!-- Translation Toggle + Actions -->
@@ -49,7 +51,7 @@
                         class="btn-bookmark {% if is_bookmarked %}active{% endif %}"
                         onclick="toggleBookmark({{ question.no }})">
                     <i class="{% if is_bookmarked %}fas{% else %}far{% endif %} fa-bookmark"></i>
-                    {% if is_bookmarked %}Bookmarked{% else %}Bookmarks{% endif %}
+                    {% if is_bookmarked %}Bookmarked{% else %}Bookmark{% endif %}
                 </button>
                 <!-- Report button -->
                 <button type="button" class="btn-report" onclick="openReportModal({{ question.no }})">
@@ -57,14 +59,6 @@
                 </button>
             </div>
         </div>
-
-        <!-- Answer count hint -->
-        {% set ans_count = question.get_answer_count() %}
-        {% if ans_count > 1 %}
-        <div class="answer-count-hint">
-            <i class="fas fa-info-circle"></i> Select {{ ans_count }} correct answer(s)
-        </div>
-        {% endif %}
 
         <!-- Question Text -->
         <div class="translation-wrapper">
@@ -101,46 +95,7 @@
         </div>
         <input type="hidden" name="dnd_answer" id="dnd-answer" value="">
         {% else %}
-        {% if expected_count and expected_count > 1 %}
-        <div id="multi-select-badge" data-expected="{{ expected_count }}"
-             style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin:0 0 14px;
-                    background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;
-                    border-left:4px solid #f59e0b;border-radius:6px;font-weight:700;font-size:0.9rem;">
-          <span id="multi-select-status">⚠️ Choose {{ expected_count }} answers</span>
-        </div>
-        {% endif %}
-        <ul class="option-list">
-            {% set options = [
-                ('A', question.opt_a, question.opt_for('a', _lang_for_q)),
-                ('B', question.opt_b, question.opt_for('b', _lang_for_q)),
-                ('C', question.opt_c, question.opt_for('c', _lang_for_q)),
-                ('D', question.opt_d, question.opt_for('d', _lang_for_q)),
-                ('E', question.opt_e, question.opt_for('e', _lang_for_q))
-            ] %}
-            {% for letter, text, text_tr in options %}
-                {% if text %}
-                <li class="option-item {% if letter in saved_answer %}selected{% endif %}"
-                    onclick="toggleOption(this, '{{ letter }}')">
-                    <span class="option-letter">{{ letter }}</span>
-                    <div class="option-text">
-                        <div class="translation-wrapper">
-                            <div class="original">{{ text }}</div>
-                            {% if text_tr and text_tr != text %}
-                            <div class="translation opt-translation">{{ text_tr }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </li>
-                {% endif %}
-            {% endfor %}
-        </ul>
-
-        <!-- Hidden inputs for selected answers -->
-        <div id="selectedInputs">
-            {% for letter in saved_answer %}
-            <input type="hidden" name="selected" value="{{ letter }}" class="selected-input">
-            {% endfor %}
-        </div>
+        {% with saved=saved_answer %}{% include '_quiz_choices.html' %}{% endwith %}
         {% endif %}
     </div>
 
@@ -151,25 +106,16 @@
         {% endwith %}
     {% endif %}
 
-    <!-- Navigation Buttons -->
-    <div style="display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;">
+    <div class="quiz-actions">
         <button type="submit" name="action" value="prev" class="btn btn-outline" {% if current <= 1 %}disabled{% endif %}>
-            <i class="fas fa-chevron-left"></i> Previous
+            <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
         </button>
-
-        <button type="submit" name="action" value="grade" class="btn btn-success"
-                onclick="return confirm('Submit for grading? Unanswered questions will be marked as incorrect.');">
-            <i class="fas fa-check-double"></i> Submit
+        <button type="submit" name="action" value="grade" data-finish class="btn {{ 'btn-success' if current == total else 'btn-outline' }}">
+            <i class="fas fa-check-double" aria-hidden="true"></i> Submit
         </button>
-
         {% if current < total %}
         <button type="submit" name="action" value="next" class="btn btn-primary">
-            Next <i class="fas fa-chevron-right"></i>
-        </button>
-        {% else %}
-        <button type="submit" name="action" value="grade" class="btn btn-success btn-lg"
-                onclick="return confirm('This is the last question. Submit for grading?');">
-            <i class="fas fa-flag-checkered"></i> Submit
+            Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
         </button>
         {% endif %}
     </div>
@@ -180,10 +126,10 @@
     <h3><i class="fas fa-flag"></i> Report a question issue</h3>
     <input type="hidden" id="reportQNo" value="">
     <label><input type="radio" name="reportReason" value="typo" checked> Typo / spelling error</label>
-    <label><input type="radio" name="reportReason" value="wrong_answer"> Correct Error</label>
+    <label><input type="radio" name="reportReason" value="wrong_answer"> Incorrect answer key</label>
     <label><input type="radio" name="reportReason" value="translation"> Translation error</label>
     <label><input type="radio" name="reportReason" value="other"> Other</label>
-    <textarea id="reportDetail" placeholder="Details (Select)"></textarea>
+    <textarea id="reportDetail" placeholder="Details (optional)"></textarea>
     <div class="modal-actions">
         <button class="btn btn-outline" onclick="closeReportModal()">Cancel</button>
         <button class="btn btn-primary" onclick="submitReport()">Submit report</button>
@@ -193,6 +139,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% if question.is_dnd() %}
 {# SortableJS — mobile touch + PC mouse support. ~50KB. #}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <style>
@@ -332,6 +279,7 @@
                 return li.dataset.id;
             });
             hiddenInput.value = JSON.stringify(order);
+            hiddenInput.dispatchEvent(new Event("change"));
         };
         sync();
         new Sortable(ul, {
@@ -403,6 +351,7 @@
                 if (tile) result[promptId] = tile.dataset.id;
             });
             hiddenInput.value = JSON.stringify(result);
+            hiddenInput.dispatchEvent(new Event("change"));
         };
         sync();
         var groupOpts = { name:'dnd-match', pull:true, put:true };
@@ -429,26 +378,9 @@
 })();
 </script>
 
+{% endif %}
+{% include '_quiz_feedback.html' %}
 <script>
-function toggleOption(el, letter) {
-    el.classList.toggle('selected');
-    updateSelectedInputs();
-}
-
-function updateSelectedInputs() {
-    const container = document.getElementById('selectedInputs');
-    container.innerHTML = '';
-    document.querySelectorAll('.option-item.selected').forEach(item => {
-        const letter = item.querySelector('.option-letter').textContent.trim();
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'selected';
-        input.value = letter;
-        input.className = 'selected-input';
-        container.appendChild(input);
-    });
-}
-
 function toggleTranslation(btn) {
     btn.classList.toggle('active');
     const isActive = btn.classList.contains('active');
@@ -476,7 +408,7 @@ function toggleBookmark(qNo) {
             btn.innerHTML = '<i class="fas fa-bookmark"></i> Bookmarked';
         } else {
             btn.classList.remove('active');
-            btn.innerHTML = '<i class="far fa-bookmark"></i> Bookmarks';
+            btn.innerHTML = '<i class="far fa-bookmark"></i> Bookmark';
         }
     });
 }
@@ -512,45 +444,4 @@ document.getElementById('reportModal').addEventListener('click', function(e) {
 });
 </script>
 
-<script>
-// Multi-select UX: badge counter + insufficient-pick guard
-(function(){
-  var badge = document.getElementById("multi-select-badge");
-  if (!badge) return;
-  var expected = parseInt(badge.getAttribute("data-expected"), 10) || 1;
-  var status = document.getElementById("multi-select-status");
-
-  function selectedCount(){
-    return document.querySelectorAll(".option-item.selected").length;
-  }
-  function refresh(){
-    var n = selectedCount();
-    var remaining = expected - n;
-    if (remaining > 0) {
-      status.textContent = "⚠️ " + n + " / " + expected + (' selected (' + remaining + ' more required)');
-      badge.style.background = "linear-gradient(135deg,#fef3c7,#fde68a)";
-      badge.style.borderLeftColor = "#f59e0b";
-      badge.style.color = "#92400e";
-    } else if (n === expected) {
-      status.textContent = "✅ " + n + " / " + expected + (' selected (complete)');
-      badge.style.background = "linear-gradient(135deg,#d1fae5,#a7f3d0)";
-      badge.style.borderLeftColor = "#10b981";
-      badge.style.color = "#065f46";
-    } else {
-      status.textContent = "⚠️ " + n + " / " + expected + (' selected (' + (n-expected) + ' too many)');
-      badge.style.background = "linear-gradient(135deg,#fee2e2,#fecaca)";
-      badge.style.borderLeftColor = "#ef4444";
-      badge.style.color = "#991b1b";
-    }
-  }
-  var origToggle = window.toggleOption;
-  if (typeof origToggle === "function") {
-    window.toggleOption = function(el, letter) {
-      origToggle(el, letter);
-      refresh();
-    };
-  }
-  refresh();
-})();
-</script>
 {% endblock %}

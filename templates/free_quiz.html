@@ -4,7 +4,8 @@
 {% block content %}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <span style="font-weight:600;">Free trial {{ current }} / {{ total }}</span>
-    <span class="badge badge-warning">FREE</span>
+    {% set others = answers.values()|select|list|length - (1 if answers.get(question.no|string) else 0) %}
+    <span class="quiz-tally">Answered <span id="answeredCount" data-other="{{ others }}" data-total="{{ total }}">{{ answers.values()|select|list|length }}</span> / {{ total }}</span>
 </div>
 <div class="progress-bar-wrapper">
     <div class="progress-bar" style="width:{{ (current / total * 100)|round }}%;background:linear-gradient(90deg,#d97706,#f59e0b);"></div>
@@ -26,13 +27,6 @@
             {% endif %}
         </div>
 
-        {% set ans_count = question.get_answer_count() %}
-        {% if ans_count > 1 %}
-        <div class="answer-count-hint">
-            <i class="fas fa-info-circle"></i> Select {{ ans_count }} correct answer(s)
-        </div>
-        {% endif %}
-
         <div class="translation-wrapper">
             <div class="original">
                 <div class="question-text">{{ question.question | render_md_tables }}</div>
@@ -45,37 +39,7 @@
         </div>
 
         {% set saved = answers.get(question.no|string, '').split(',') %}
-        <ul class="option-list">
-            {% set options = [
-                ('A', question.opt_a, question.opt_for('a', _lang_for_q)),
-                ('B', question.opt_b, question.opt_for('b', _lang_for_q)),
-                ('C', question.opt_c, question.opt_for('c', _lang_for_q)),
-                ('D', question.opt_d, question.opt_for('d', _lang_for_q)),
-                ('E', question.opt_e, question.opt_for('e', _lang_for_q))
-            ] %}
-            {% for letter, text, text_tr in options %}
-                {% if text %}
-                <li class="option-item {% if letter in saved %}selected{% endif %}"
-                    onclick="toggleOption(this, '{{ letter }}')">
-                    <span class="option-letter">{{ letter }}</span>
-                    <div class="option-text">
-                        <div class="translation-wrapper">
-                            <div class="original">{{ text }}</div>
-                            {% if text_tr and text_tr != text %}
-                            <div class="translation opt-translation">{{ text_tr }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </li>
-                {% endif %}
-            {% endfor %}
-        </ul>
-
-        <div id="selectedInputs">
-            {% for letter in saved if letter %}
-            <input type="hidden" name="selected" value="{{ letter }}">
-            {% endfor %}
-        </div>
+        {% include '_quiz_choices.html' %}
 
         {% set review_labels = {
             'en': ('Show answer and explanation', 'Correct answer'),
@@ -99,7 +63,7 @@
         {% endwith %}
     {% endif %}
 
-    <div style="display:flex;gap:12px;justify-content:space-between;">
+    <div class="quiz-actions">
         <button type="submit" name="action" value="prev" class="btn btn-outline" {% if current <= 1 %}disabled{% endif %}>
             <i class="fas fa-chevron-left"></i> Previous
         </button>
@@ -109,7 +73,7 @@
             Next <i class="fas fa-chevron-right"></i>
         </button>
         {% else %}
-        <button type="submit" name="action" value="next" class="btn btn-success">
+        <button type="submit" name="action" value="next" data-finish class="btn btn-success">
             <i class="fas fa-flag-checkered" aria-hidden="true"></i> Submit
         </button>
         {% endif %}
@@ -119,18 +83,8 @@
 {% endblock %}
 
 {% block scripts %}
+{% include '_quiz_feedback.html' %}
 <script>
-function toggleOption(el, letter) {
-    el.classList.toggle('selected');
-    const container = document.getElementById('selectedInputs');
-    container.innerHTML = '';
-    document.querySelectorAll('.option-item.selected').forEach(item => {
-        const l = item.querySelector('.option-letter').textContent.trim();
-        const input = document.createElement('input');
-        input.type = 'hidden'; input.name = 'selected'; input.value = l;
-        container.appendChild(input);
-    });
-}
 function toggleTranslation(btn) {
     btn.classList.toggle('active');
     const show = btn.classList.contains('active');

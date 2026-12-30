@@ -17,21 +17,21 @@
     </div>
 </div>
 
-<!-- Mock stats for free users -->
+{% set skipped = results|rejectattr('answered')|list|length %}
 <div class="card">
-    <div class="card-header"><i class="fas fa-chart-pie"></i> Sample statistics (free trial)</div>
+    <div class="card-header"><i class="fas fa-chart-pie"></i> Your practice results</div>
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-value" style="color:var(--danger)">{{ total - correct_count }}</div>
-            <div class="stat-label">Incorrect Question</div>
+            <div class="stat-value" style="color:var(--danger)">{{ total - correct_count - skipped }}</div>
+            <div class="stat-label">Incorrect answers</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ "%.0f"|format(accuracy) }}%</div>
-            <div class="stat-label">This session's accuracy</div>
+            <div class="stat-value">{{ skipped }}</div>
+            <div class="stat-label">Unanswered</div>
         </div>
     </div>
     <p style="text-align:center;color:var(--text-muted);font-size:0.85rem;">
-        <i class="fas fa-lock"></i> Detailed analytics, wrong-answer tracking, and 2000+ questions are available after login.
+        <i class="fas fa-lock"></i> Unanswered questions count as incorrect in your score. Sign up to track your next practice set.
     </p>
 </div>
 
